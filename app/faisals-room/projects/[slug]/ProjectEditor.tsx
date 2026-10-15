@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { ImagePicker } from "./ImagePicker";
 
 /**
  * Dynamic Projects CMS — structured project editor.
@@ -301,19 +302,22 @@ export function ProjectEditor({ slug }: { slug: string }) {
       </Section>
 
       <Section title="7. Images and Gallery">
-        <Field label="Cover image" hint="Asset path (/assets/…) or media reference (media:<uuid>).">
-          <TextInput value={str(d.image)} onChange={(v) => set("image", v)} placeholder="/assets/projects/example.png" />
+        <Field label="Cover image" hint="Upload, choose from library, or paste an asset path.">
+          <ImagePicker
+            label="Cover image"
+            value={str(d.image)}
+            onChange={(v) => set("image", v)}
+            altHint={str(d.imageAlt) || str(d.title)}
+          />
         </Field>
-        {str(d.image) && (
-          <div style={{ marginBottom: "0.9rem" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={str(d.image).startsWith("media:") ? `/api/media/${str(d.image).slice(6)}` : str(d.image)}
-              alt={str(d.imageAlt) || "Cover preview"} style={{ maxWidth: "320px", borderRadius: "8px" }} />
-          </div>
-        )}
         <Field label="Cover image alt text"><TextInput value={str(d.imageAlt)} onChange={(v) => set("imageAlt", v)} /></Field>
         <Field label="Hero image (optional, falls back to cover)">
-          <TextInput value={str(d.heroImage)} onChange={(v) => set("heroImage", v)} />
+          <ImagePicker
+            label="Hero image"
+            value={str(d.heroImage)}
+            onChange={(v) => set("heroImage", v)}
+            altHint={str(d.heroImageAlt) || str(d.title)}
+          />
         </Field>
         <Field label="Hero image alt text"><TextInput value={str(d.heroImageAlt)} onChange={(v) => set("heroImageAlt", v)} /></Field>
         <GalleryEditor
@@ -396,7 +400,12 @@ function ProcessStepsEditor({ steps, onChange }: { steps: Record<string, unknown
           <div style={{ height: "0.4rem" }} />
           <TextArea value={str(step.description)} onChange={(v) => update(i, "description", v)} rows={3} placeholder="Description" />
           <div style={{ height: "0.4rem" }} />
-          <TextInput value={str(step.image)} onChange={(v) => update(i, "image", v)} placeholder="Image (optional)" />
+          <ImagePicker
+            label={`Process step ${i + 1} image`}
+            value={str(step.image)}
+            onChange={(v) => update(i, "image", v)}
+            altHint={str(step.title)}
+          />
           <div style={{ height: "0.4rem" }} />
           <TextInput value={str(step.caption)} onChange={(v) => update(i, "caption", v)} placeholder="Caption (optional)" />
         </div>
@@ -463,7 +472,12 @@ function GalleryEditor({ items, onChange }: { items: Record<string, unknown>[]; 
             <strong>Image {i + 1}</strong>
             <button type="button" className="room-button" onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</button>
           </div>
-          <TextInput value={str(item.image)} onChange={(v) => update(i, "image", v)} placeholder="/assets/… or media:<uuid>" />
+          <ImagePicker
+            label={`Gallery image ${i + 1}`}
+            value={str(item.image)}
+            onChange={(v) => update(i, "image", v)}
+            altHint={str(item.alt)}
+          />
           <div style={{ height: "0.4rem" }} />
           <TextInput value={str(item.alt)} onChange={(v) => update(i, "alt", v)} placeholder="Alt text (required for gallery)" />
           <div style={{ height: "0.4rem" }} />

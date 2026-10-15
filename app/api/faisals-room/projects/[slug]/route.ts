@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireOwner, UnauthorizedError } from "@/lib/server/auth";
 import {
@@ -83,6 +84,11 @@ export async function PATCH(request: Request, { params }: Params) {
         break;
     }
     const project = await getAdminProject(slug);
+    // Status, homepage, and position changes affect public pages immediately.
+    revalidatePath("/");
+    revalidatePath("/work");
+    revalidatePath(`/work/${slug}`);
+    revalidatePath("/sitemap.xml");
     return NextResponse.json({ project }, { headers: noStore });
   } catch (error) {
     if (error instanceof UnauthorizedError) {

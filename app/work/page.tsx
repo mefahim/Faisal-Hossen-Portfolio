@@ -20,9 +20,14 @@ export default async function WorkPage({ searchParams }: { searchParams: Promise
   const [allProjects, page] = await Promise.all([getPublishedProjects(), getPublishedPage("/work")]);
   // Only cards with minimum valid content are rendered.
   const projects = allProjects.filter(hasMinimumCardContent);
-  // Categories driven by actual published data, never hardcoded.
-  const categories = [...new Set(projects.map((p) => p.category).filter((c) => c && c.trim()))].sort();
-  const activeCategory = category && categories.includes(category) ? category : null;
+  // Categories driven by actual published data, never hardcoded — with counts.
+  const categoryCounts = new Map<string, number>();
+  for (const p of projects) {
+    const c = p.category?.trim();
+    if (c) categoryCounts.set(c, (categoryCounts.get(c) ?? 0) + 1);
+  }
+  const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const activeCategory = category && categoryCounts.has(category) ? category : null;
   const visible = activeCategory ? projects.filter((p) => p.category === activeCategory) : projects;
   const hero = getSection(page, "hero");
   const structuredData = {
@@ -57,25 +62,32 @@ export default async function WorkPage({ searchParams }: { searchParams: Promise
               </div>
             </Reveal>
             {categories.length > 1 && (
-              <nav aria-label="Filter projects by category" className="work-category-filter">
-                <Link
-                  href="/work"
-                  aria-current={!activeCategory ? "page" : undefined}
-                  className={!activeCategory ? "is-active" : undefined}
-                >
-                  All projects
-                </Link>
-                {categories.map((c) => (
+              <div className="work-filter-block">
+                <nav aria-label="Filter projects by category" className="work-category-filter">
                   <Link
-                    key={c}
-                    href={`/work?category=${encodeURIComponent(c)}`}
-                    aria-current={activeCategory === c ? "page" : undefined}
-                    className={activeCategory === c ? "is-active" : undefined}
+                    href="/work"
+                    aria-current={!activeCategory ? "page" : undefined}
+                    className={!activeCategory ? "is-active" : undefined}
                   >
-                    {c}
+                    All <span className="filter-count" aria-hidden="true">{projects.length}</span>
                   </Link>
-                ))}
-              </nav>
+                  {categories.map(([c, count]) => (
+                    <Link
+                      key={c}
+                      href={`/work?category=${encodeURIComponent(c)}`}
+                      aria-current={activeCategory === c ? "page" : undefined}
+                      className={activeCategory === c ? "is-active" : undefined}
+                    >
+                      {c} <span className="filter-count" aria-hidden="true">{count}</span>
+                    </Link>
+                  ))}
+                </nav>
+                <p className="work-filter-status" role="status" aria-live="polite">
+                  {activeCategory
+                    ? `Showing ${visible.length} of ${projects.length} projects in “${activeCategory}”`
+                    : `Showing all ${projects.length} projects`}
+                </p>
+              </div>
             )}
             {visible.length > 0 ? (
               <Reveal delay={0.08}><ProjectGrid projects={visible} /></Reveal>
