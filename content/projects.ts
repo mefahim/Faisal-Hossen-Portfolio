@@ -21,6 +21,80 @@ export type Project = {
   externalLabel?: string;
 };
 
+/**
+ * Dynamic Projects CMS — optional extended fields (Feature B).
+ * Every field is optional: empty fields never appear on the public site.
+ * Stored in the projects.draft/published JSON columns; display flags
+ * (featured/show_on_homepage) live in dedicated table columns.
+ */
+export type ProjectProcessStep = {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  caption?: string;
+  position?: number;
+};
+
+export type ProjectMetric = {
+  label: string;
+  value: string;
+  unit?: string;
+  explanation?: string;
+};
+
+export type ProjectTestimonial = {
+  quote: string;
+  author?: string;
+  role?: string;
+};
+
+export type ProjectGalleryItem = {
+  image: string;
+  alt: string;
+  caption?: string;
+};
+
+export type ProjectCmsFields = {
+  shortDescription?: string;
+  introduction?: string;
+  tags?: string[];
+  year?: string;
+  clientName?: string;
+  clientIndustry?: string;
+  location?: string;
+  featured?: boolean;
+  overviewHeading?: string;
+  overviewText?: string;
+  goals?: string[];
+  targetAudience?: string;
+  duration?: string;
+  timeline?: string;
+  team?: string[];
+  services?: string[];
+  challengeItems?: string[];
+  painPoints?: string[];
+  solutionOverview?: string;
+  keyDecisions?: string[];
+  processSteps?: ProjectProcessStep[];
+  resultsHeading?: string;
+  resultsSummary?: string;
+  metrics?: ProjectMetric[];
+  testimonials?: ProjectTestimonial[];
+  gallery?: ProjectGalleryItem[];
+  heroImage?: string;
+  heroImageAlt?: string;
+  githubUrl?: string;
+  relatedProjects?: string[];
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: string;
+  ogDescription?: string;
+};
+
+/** Full CMS project: base fields + optional CMS extensions. */
+export type CmsProject = Project & Partial<ProjectCmsFields>;
+
 export const projects: Project[] = [
   {
     slug: "peoria-hardwood-floors",

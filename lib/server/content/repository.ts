@@ -4,17 +4,73 @@ import { z } from "zod";
 import { requireOwner, UnauthorizedError } from "../auth";
 import { transaction, query } from "../db";
 import { contentDraftSchema, type ContentKind } from "../validation";
-import type { Project } from "@/content/projects";
+import type { Project, CmsProject } from "@/content/projects";
 
-export const projectSchema: z.ZodType<Project> = z.object({
+const imageRef = z.string().refine((value) => (/^\/assets\/[a-zA-Z0-9_/-]+\.(png|jpe?g|webp|avif)$/.test(value) && !value.includes("..")) || /^media:[0-9a-f-]{36}$/i.test(value), "Invalid image reference.");
+const httpsUrl = z.string().url().refine((url) => url.startsWith("https://"), "External links must use HTTPS.");
+
+export const projectSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]{1,100}$/), number: z.string().max(10), title: z.string().min(1).max(180),
   type: z.string().max(200), category: z.string().max(200), summary: z.string().max(3000), role: z.string().max(500),
   focus: z.array(z.string().max(100)).max(20), challengeLabel: z.string().max(100), challenge: z.string().max(5000),
   solutionLabel: z.string().max(100), solutions: z.array(z.string().max(1000)).max(40), approachLabel: z.string().max(100),
   approach: z.string().max(5000), experienceChange: z.string().max(3000), technology: z.array(z.string().max(100)).max(30),
-  image: z.string().refine((value) => (/^\/assets\/[a-zA-Z0-9_/-]+\.(png|jpe?g|webp|avif)$/.test(value) && !value.includes("..")) || /^media:[0-9a-f-]{36}$/i.test(value)), imageAlt: z.string().min(3).max(500),
-  externalUrl: z.string().url().refine((url) => url.startsWith("https://"), "External links must use HTTPS.").optional(),
+  image: imageRef, imageAlt: z.string().min(3).max(500),
+  externalUrl: httpsUrl.optional(),
   externalLabel: z.string().max(150).optional(),
+});
+
+/**
+ * Dynamic Projects CMS — extended schema (Feature B/G).
+ * All CMS fields optional; base fields keep their existing requirements.
+ * New projects only need: title, unique valid slug (validated separately).
+ */
+export const projectCmsSchema = projectSchema.extend({
+  shortDescription: z.string().max(500).optional(),
+  introduction: z.string().max(8000).optional(),
+  tags: z.array(z.string().max(60)).max(20).optional(),
+  year: z.string().max(10).optional(),
+  clientName: z.string().max(180).optional(),
+  clientIndustry: z.string().max(180).optional(),
+  location: z.string().max(180).optional(),
+  featured: z.boolean().optional(),
+  overviewHeading: z.string().max(180).optional(),
+  overviewText: z.string().max(8000).optional(),
+  goals: z.array(z.string().max(500)).max(20).optional(),
+  targetAudience: z.string().max(1000).optional(),
+  duration: z.string().max(120).optional(),
+  timeline: z.string().max(1000).optional(),
+  team: z.array(z.string().max(180)).max(20).optional(),
+  services: z.array(z.string().max(180)).max(20).optional(),
+  challengeItems: z.array(z.string().max(1000)).max(30).optional(),
+  painPoints: z.array(z.string().max(500)).max(20).optional(),
+  solutionOverview: z.string().max(8000).optional(),
+  keyDecisions: z.array(z.string().max(1000)).max(20).optional(),
+  processSteps: z.array(z.object({
+    title: z.string().max(180), description: z.string().max(3000),
+    image: imageRef.optional(), imageAlt: z.string().max(500).optional(),
+    caption: z.string().max(300).optional(), position: z.number().int().min(0).max(100).optional(),
+  })).max(20).optional(),
+  resultsHeading: z.string().max(180).optional(),
+  resultsSummary: z.string().max(8000).optional(),
+  metrics: z.array(z.object({
+    label: z.string().max(120), value: z.string().max(60),
+    unit: z.string().max(30).optional(), explanation: z.string().max(500).optional(),
+  })).max(20).optional(),
+  testimonials: z.array(z.object({
+    quote: z.string().max(2000), author: z.string().max(180).optional(), role: z.string().max(180).optional(),
+  })).max(10).optional(),
+  gallery: z.array(z.object({
+    image: imageRef, alt: z.string().max(500), caption: z.string().max(300).optional(),
+  })).max(30).optional(),
+  heroImage: imageRef.optional(),
+  heroImageAlt: z.string().max(500).optional(),
+  githubUrl: httpsUrl.optional(),
+  relatedProjects: z.array(z.string().regex(/^[a-z0-9-]{1,100}$/)).max(10).optional(),
+  metaTitle: z.string().max(180).optional(),
+  metaDescription: z.string().max(320).optional(),
+  ogImage: z.string().refine((value) => value.startsWith("https://") || (/^\/assets\/[a-zA-Z0-9_/-]+\.(png|jpe?g|webp|avif)$/.test(value) && !value.includes(".."))).optional(),
+  ogDescription: z.string().max(320).optional(),
 });
 const navigationSchema = z.object({
   location: z.enum(["header", "footer"]), label: z.string().trim().min(1).max(80), href: z.string().regex(/^\/(?!\/)[a-zA-Z0-9/_-]*$/).refine((value) => !/^\/(?:admin|api|faisals-room)(?:\/|$)/i.test(value)),
@@ -194,4 +250,194 @@ export async function getDraft(kind: ContentKind, key: string): Promise<Record<s
   const col = kind === "settings" ? "id" : kind === "pages" ? "`key`" : kind === "projects" ? "slug" : kind === "navigation" ? "id" : "route";
   const row = (await query<{ draft: Record<string, unknown> }>(`SELECT draft FROM ${table} WHERE ${col}=$1`, [kind === "settings" ? "default" : key])).rows[0];
   return row?.draft ?? null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dynamic Projects CMS — dedicated project management (Feature G/H)   */
+/* ------------------------------------------------------------------ */
+
+/** Lenient draft validation: only title + slug are truly required. */
+const projectDraftSchema = projectCmsSchema.partial().extend({
+  title: z.string().trim().min(1).max(180),
+  slug: z.string().regex(/^[a-z0-9-]{1,100}$/),
+});
+
+export type AdminProject = {
+  id: string;
+  slug: string;
+  title: string;
+  status: "draft" | "published" | "archived";
+  position: number;
+  showOnHomepage: boolean;
+  homepagePosition: number;
+  featured: boolean;
+  updatedAt: string;
+  publishedAt: string | null;
+  draft: Record<string, unknown>;
+};
+
+function slugify(title: string): string {
+  return title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100) || "project";
+}
+
+async function uniqueSlug(base: string): Promise<string> {
+  let slug = base;
+  let n = 2;
+  for (;;) {
+    const existing = await query("SELECT 1 FROM projects WHERE slug=$1", [slug]);
+    if (existing.rows.length === 0) return slug;
+    slug = `${base.slice(0, 100 - String(n).length - 1)}-${n}`;
+    n++;
+    if (n > 100) throw new Error("Could not generate a unique slug.");
+  }
+}
+
+/** Create a new draft project. Returns the project. */
+export async function createProject(title: string, actorId: string, requestId: string): Promise<AdminProject> {
+  await assertActorIsOwner(actorId);
+  const cleanTitle = title.trim().slice(0, 180);
+  if (!cleanTitle) throw new Error("Project title is required.");
+  const slug = await uniqueSlug(slugify(cleanTitle));
+  const id = randomUUID();
+  const draft = { slug, title: cleanTitle };
+  await query(
+    "INSERT INTO projects(id,slug,status,position,draft,published) VALUES($1,$2,'draft',0,$3,NULL)",
+    [id, slug, JSON.stringify(draft)]
+  );
+  await query(
+    "INSERT INTO activity_logs(id,actor_id,action,entity_type,entity_id,safe_metadata,correlation_id) VALUES($1,$2,'project.created','project',$3,'{}',$4)",
+    [randomUUID(), actorId, slug, requestId]
+  );
+  const created = await getAdminProject(slug);
+  if (!created) throw new Error("Project creation failed.");
+  return created;
+}
+
+/** Get a single project for the dashboard (draft + metadata). */
+export async function getAdminProject(slug: string): Promise<AdminProject | null> {
+  const rows = (
+    await query<{
+      id: string; slug: string; status: string; position: number;
+      show_on_homepage: number; homepage_position: number;
+      updated_at: Date; published_at: Date | null; draft: Record<string, unknown>;
+    }>(
+      "SELECT id,slug,status,position,show_on_homepage,homepage_position,updated_at,published_at,draft FROM projects WHERE slug=$1",
+      [slug]
+    )
+  ).rows;
+  const row = rows[0];
+  if (!row) return null;
+  const draft = (row.draft ?? {}) as Record<string, unknown>;
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: typeof draft.title === "string" ? draft.title : row.slug,
+    status: row.status as AdminProject["status"],
+    position: row.position,
+    showOnHomepage: row.show_on_homepage === 1,
+    homepagePosition: row.homepage_position,
+    featured: draft.featured === true,
+    updatedAt: new Date(row.updated_at).toISOString(),
+    publishedAt: row.published_at ? new Date(row.published_at).toISOString() : null,
+    draft,
+  };
+}
+
+/** List all projects for the dashboard. */
+export async function listAdminProjects(): Promise<AdminProject[]> {
+  const rows = (
+    await query<{
+      id: string; slug: string; status: string; position: number;
+      show_on_homepage: number; homepage_position: number;
+      updated_at: Date; published_at: Date | null; draft: Record<string, unknown>;
+    }>(
+      "SELECT id,slug,status,position,show_on_homepage,homepage_position,updated_at,published_at,draft FROM projects ORDER BY status,position,updated_at DESC"
+    )
+  ).rows;
+  return rows.map((row) => {
+    const draft = (row.draft ?? {}) as Record<string, unknown>;
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: typeof draft.title === "string" ? draft.title : row.slug,
+      status: row.status as AdminProject["status"],
+      position: row.position,
+      showOnHomepage: row.show_on_homepage === 1,
+      homepagePosition: row.homepage_position,
+      featured: draft.featured === true,
+      updatedAt: new Date(row.updated_at).toISOString(),
+      publishedAt: row.published_at ? new Date(row.published_at).toISOString() : null,
+      draft,
+    };
+  });
+}
+
+/** Save a draft (lenient validation — blank optionals never block). */
+export async function saveProjectDraft(
+  slug: string, input: Record<string, unknown>, actorId: string, requestId: string
+): Promise<void> {
+  await assertActorIsOwner(actorId);
+  const parsed = projectDraftSchema.safeParse({ ...input, slug });
+  if (!parsed.success) {
+    throw new Error(
+      `Draft validation failed: ${parsed.error.issues.map((i) => `${String(i.path.join("."))}: ${i.message}`).slice(0, 3).join("; ")}`
+    );
+  }
+  await transaction(async (client) => {
+    const existing = (
+      await client.query<{ id: string }>("SELECT id FROM projects WHERE slug=$1 FOR UPDATE", [slug])
+    ).rows[0];
+    if (!existing) throw new Error("Project not found.");
+    await client.query(
+      "UPDATE projects SET draft=$1,updated_at=now(),status=CASE WHEN published IS NULL THEN 'draft' ELSE status END WHERE slug=$2",
+      [JSON.stringify(parsed.data), slug]
+    );
+    await client.query(
+      "INSERT INTO revisions(id,entity_type,entity_id,snapshot,author_id,publish_state) VALUES($1,'project',$2,$3,$4,'draft')",
+      [randomUUID(), slug, JSON.stringify(parsed.data), actorId]
+    );
+    await client.query(
+      "INSERT INTO activity_logs(id,actor_id,action,entity_type,entity_id,safe_metadata,correlation_id) VALUES($1,$2,'project.draft_saved','project',$3,'{}',$4)",
+      [randomUUID(), actorId, slug, requestId]
+    );
+  });
+}
+
+/** Change publication status: unpublish (→draft), archive, restore (→draft). */
+export async function setProjectStatus(
+  slug: string, status: "draft" | "archived", actorId: string, requestId: string
+): Promise<void> {
+  await assertActorIsOwner(actorId);
+  await transaction(async (client) => {
+    const existing = (
+      await client.query<{ id: string }>("SELECT id FROM projects WHERE slug=$1 FOR UPDATE", [slug])
+    ).rows[0];
+    if (!existing) throw new Error("Project not found.");
+    await client.query("UPDATE projects SET status=$1,updated_at=now() WHERE slug=$2", [status, slug]);
+    await client.query(
+      "INSERT INTO activity_logs(id,actor_id,action,entity_type,entity_id,safe_metadata,correlation_id) VALUES($1,$2,$3,'project',$4,'{}',$5)",
+      [randomUUID(), actorId, status === "archived" ? "project.archived" : "project.unpublished", slug, requestId]
+    );
+  });
+}
+
+/** Update homepage display flags. */
+export async function setProjectHomepage(
+  slug: string, showOnHomepage: boolean, homepagePosition: number, actorId: string
+): Promise<void> {
+  await assertActorIsOwner(actorId);
+  const position = Math.max(0, Math.min(1000, Math.floor(homepagePosition) || 0));
+  const result = await query(
+    "UPDATE projects SET show_on_homepage=$1,homepage_position=$2,updated_at=now() WHERE slug=$3",
+    [showOnHomepage ? 1 : 0, position, slug]
+  );
+  if (!result.rowCount) throw new Error("Project not found.");
+}
+
+/** Update general display position. */
+export async function setProjectPosition(slug: string, position: number, actorId: string): Promise<void> {
+  await assertActorIsOwner(actorId);
+  const pos = Math.max(0, Math.min(1000, Math.floor(position) || 0));
+  const result = await query("UPDATE projects SET position=$1,updated_at=now() WHERE slug=$2", [pos, slug]);
+  if (!result.rowCount) throw new Error("Project not found.");
 }

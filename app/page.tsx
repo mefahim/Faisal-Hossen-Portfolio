@@ -8,16 +8,17 @@ import { ProjectGrid } from "@/components/site/ProjectGrid";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Workbench } from "@/components/site/Workbench";
-import { getPublishedPage, getPublishedProjects, getPublishedSettings, getSection } from "@/lib/server/content/public";
+import { getHomepageProjects, getPublishedPage, getPublishedSettings, getSection } from "@/lib/server/content/public";
 import { siteMetadata } from "@/lib/metadata";
 import { applyPublishedSeo } from "@/lib/server/content/metadata";
+import { hasMinimumCardContent } from "@/lib/project-render";
 
 export async function generateMetadata() {
   return applyPublishedSeo("/", siteMetadata);
 }
 
 export default async function HomePage() {
-  const [settings, projects, page] = await Promise.all([getPublishedSettings(), getPublishedProjects(), getPublishedPage("/")]);
+  const [settings, projects, page] = await Promise.all([getPublishedSettings(), getHomepageProjects(), getPublishedPage("/")]);
   const { site, contactDetails, thinkingPrinciples } = settings;
   const hero = getSection(page, "hero");
   const selectedWork = getSection(page, "selected-work");
@@ -168,7 +169,7 @@ export default async function HomePage() {
                 body={typeof selectedWork.body === "string" ? selectedWork.body : "A flooring website, a therapist experience, and an AI product flow. Start with the case study that feels closest to the problem in front of you."}
               />
             </Reveal>
-            <Reveal delay={0.08}><ProjectGrid projects={projects} className="home-project-grid" /></Reveal>
+            <Reveal delay={0.08}><ProjectGrid projects={projects.filter(hasMinimumCardContent)} className="home-project-grid" /></Reveal>
             <div className="section-action"><Button href="/work" variant="secondary">See all project notes</Button></div>
           </div>
         </section>

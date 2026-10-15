@@ -1,2 +1,34 @@
-import { Workspace } from "../Workspace";
-export default function ProjectsWorkspace(){return <Workspace active="Projects" title="Project notes" description="Edit the verified project records and their public media references. No client outcome, metric, or URL is invented." kind="projects"/>;}
+import { redirect } from "next/navigation";
+import { getOwnerSession } from "@/lib/server/auth";
+import { ProjectsManager } from "./ProjectsManager";
+
+/**
+ * Dynamic Projects CMS — dashboard project management.
+ * List, search, filter, create, and manage publication state.
+ */
+export default async function ProjectsPage() {
+  let owner;
+  try {
+    owner = await getOwnerSession();
+  } catch {
+    redirect("/faisals-room/login");
+  }
+  if (!owner) redirect("/faisals-room/login");
+
+  return (
+    <>
+      <div className="room-page-heading">
+        <div>
+          <p className="room-eyebrow">Content / Faisal&apos;s Room</p>
+          <h1>Projects</h1>
+          <p>
+            Create, edit, preview, and publish portfolio projects. Only published
+            projects appear on the public site; drafts and archived projects stay private.
+          </p>
+        </div>
+        <span className="room-published-badge"><span aria-hidden="true" />Private workspace</span>
+      </div>
+      <ProjectsManager />
+    </>
+  );
+}

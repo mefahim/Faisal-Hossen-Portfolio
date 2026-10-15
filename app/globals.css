@@ -303,6 +303,12 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .project-tags span { background: var(--surface-2); border-radius: 999px; color: var(--muted); font-size: 0.68rem; padding: 0.42rem 0.62rem; }
 .project-card-link { margin-top: 1.5rem; }
 .section-action { margin-top: 2.5rem; }
+.work-category-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 2rem; }
+.work-category-filter a { border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.8rem; padding: 0.5rem 1rem; text-decoration: none; transition: border-color 0.2s, color 0.2s; }
+.work-category-filter a:hover { border-color: var(--ink); color: var(--ink); }
+.work-category-filter a.is-active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.work-no-results { border: 1px dashed var(--line); border-radius: 12px; padding: 2rem; text-align: center; }
+.work-no-results p { color: var(--muted); margin: 0 0 1rem; }
 .work-index-footer-note, .contact-note-band { align-items: start; border-top: 1px solid var(--line); color: var(--muted); display: flex; gap: 0.8rem; max-width: var(--max-width); padding-top: 1.1rem; }
 .work-index-footer-note p, .contact-note-band p { font-size: 0.78rem; margin: 0; max-width: 520px; }
 .work-index-footer-note svg, .contact-note-band svg { color: var(--ink); flex: 0 0 auto; }
@@ -334,6 +340,10 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .case-study-solution { display: grid; gap: 2rem; grid-template-columns: minmax(0, 0.85fr) minmax(260px, 1fr); }
 .solution-list { border-top: 1px solid var(--line); list-style: none; margin: 0; padding: 0; }
 .solution-list li { align-items: start; border-bottom: 1px solid var(--line); display: flex; font-size: 0.82rem; gap: 0.7rem; padding: 0.8rem 0; }
+.case-study-gallery { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-top: 1.5rem; }
+.case-study-gallery figure { margin: 0; }
+.case-study-gallery img { border-radius: 8px; height: auto; width: 100%; }
+.case-study-gallery figcaption { color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; }
 .solution-list svg { color: #578a19; flex: 0 0 auto; margin-top: 0.16rem; }
 .case-study-approach { padding-bottom: clamp(3rem, 6vw, 6rem); }
 .case-study-change { background: var(--surface-2); border-radius: 28px; padding: clamp(2rem, 4vw, 4.5rem); }

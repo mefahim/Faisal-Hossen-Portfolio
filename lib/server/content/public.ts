@@ -1,9 +1,74 @@
 import "server-only";
-import { projects as fileProjects } from "@/content/projects";
+import { projects as fileProjects, type CmsProject } from "@/content/projects";
 import { capabilities, contactDetails, problemStates, site, thinkingPrinciples } from "@/content/site";
 import { getConfig } from "../config";
 import { query } from "../db";
-import { pageSchema, projectSchema, seoSchema, settingsSchema } from "./repository";
+import { pageSchema, projectCmsSchema, projectSchema, seoSchema, settingsSchema } from "./repository";
+
+/** Resolve a `media:<uuid>` image reference to its public API URL. */
+function resolveMediaImage(project: CmsProject): CmsProject {
+  const resolve = (value: string | undefined): string | undefined =>
+    value?.startsWith("media:") ? `/api/media/${value.slice("media:".length)}` : value;
+  return {
+    ...project,
+    image: resolve(project.image) ?? project.image,
+    heroImage: resolve(project.heroImage),
+    gallery: project.gallery?.map((g) => ({ ...g, image: resolve(g.image) ?? g.image })),
+  };
+}
+
+export async function getPublishedProjects(): Promise<CmsProject[]> {
+  // Dynamic Projects CMS: the database is the source of truth when it holds
+  // published projects, regardless of CONTENT_SOURCE (which stays "files"
+  // for pages/settings). Falls back to verified file content when the DB is
+  // unreachable or holds no published projects.
+  try {
+    const rows = (
+      await query<{ slug: string; published: unknown }>(
+        "SELECT slug,published FROM projects WHERE status='published' ORDER BY position,slug"
+      )
+    ).rows;
+    const parsed: CmsProject[] = [];
+    for (const row of rows) {
+      const result = projectCmsSchema.safeParse(row.published);
+      if (!result.success) {
+        console.error(`Published project failed schema checks and was skipped; verified file content remains active for it.`);
+        continue;
+      }
+      parsed.push(resolveMediaImage(result.data));
+    }
+    if (parsed.length > 0) return parsed;
+  } catch {
+    console.error("Project database read failed; verified file content remains active.");
+  }
+  return fileProjects;
+}
+export async function getPublishedProject(slug: string): Promise<CmsProject | undefined> {
+  return (await getPublishedProjects()).find((project) => project.slug === slug);
+}
+/**
+ * Homepage projects: only published projects explicitly flagged
+ * show_on_homepage, in homepage_position order. Falls back to all published
+ * projects (existing homepage behavior) when none are flagged.
+ */
+export async function getHomepageProjects(): Promise<CmsProject[]> {
+  try {
+    const rows = (
+      await query<{ slug: string; published: unknown }>(
+        "SELECT slug,published FROM projects WHERE status='published' AND show_on_homepage=1 ORDER BY homepage_position,position,slug"
+      )
+    ).rows;
+    const parsed: CmsProject[] = [];
+    for (const row of rows) {
+      const result = projectCmsSchema.safeParse(row.published);
+      if (result.success) parsed.push(resolveMediaImage(result.data));
+    }
+    if (parsed.length > 0) return parsed;
+  } catch {
+    console.error("Homepage project database read failed; falling back to published projects.");
+  }
+  return getPublishedProjects();
+}
 
 export const fileSettings = { site, contactDetails, problemStates, thinkingPrinciples, capabilities };
 export type PublicSettings = typeof fileSettings;
@@ -20,22 +85,6 @@ export async function getPublishedSettings(): Promise<PublicSettings> {
   if (!parsed.success) { warnFallback("site settings"); return fileSettings; }
   return parsed.data as PublicSettings;
 }
-export async function getPublishedProjects() {
-  if (!databaseMode()) return fileProjects;
-  let rows: { slug: string; published: unknown }[];
-  try { rows = (await query<{ slug: string; published: unknown }>("SELECT slug,published FROM projects WHERE status='published' ORDER BY position,slug")).rows; }
-  catch { console.error("Project database read failed; verified file content remains active."); return fileProjects; }
-  const requiredSlugs = fileProjects.map((project) => project.slug);
-  const bySlug = new Map(rows.map((row) => [row.slug, row.published]));
-  if (!requiredSlugs.every((slug) => bySlug.has(slug))) return fileProjects;
-  const parsed = rows.map((row) => projectSchema.safeParse(row.published));
-  if (parsed.some((result) => !result.success)) { warnFallback("projects"); return fileProjects; }
-  return parsed.map((result) => {
-    const project = result.data!;
-    return project.image.startsWith("media:") ? { ...project, image: `/api/media/${project.image.slice("media:".length)}` } : project;
-  });
-}
-export async function getPublishedProject(slug: string) { return (await getPublishedProjects()).find((project) => project.slug === slug); }
 export async function getPublishedPage(route: string): Promise<CmsPage | null> {
   if (!databaseMode()) return null;
   let row: { published: unknown } | undefined;

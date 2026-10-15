@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -7,21 +8,29 @@ import { Reveal } from "@/components/site/Reveal";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedPage, getPublishedProjects, getSection } from "@/lib/server/content/public";
 import { applyPublishedSeo } from "@/lib/server/content/metadata";
+import { hasMinimumCardContent } from "@/lib/project-render";
 
 export async function generateMetadata(): Promise<Metadata> {
   const fallback = createPageMetadata({ title: "Selected Work", description: "A selection of verified project notes covering web experiences, reusable systems, and interactive product work.", path: "/work" });
   return applyPublishedSeo("/work", fallback);
 }
 
-export default async function WorkPage() {
-  const [projects, page] = await Promise.all([getPublishedProjects(), getPublishedPage("/work")]);
+export default async function WorkPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category } = await searchParams;
+  const [allProjects, page] = await Promise.all([getPublishedProjects(), getPublishedPage("/work")]);
+  // Only cards with minimum valid content are rendered.
+  const projects = allProjects.filter(hasMinimumCardContent);
+  // Categories driven by actual published data, never hardcoded.
+  const categories = [...new Set(projects.map((p) => p.category).filter((c) => c && c.trim()))].sort();
+  const activeCategory = category && categories.includes(category) ? category : null;
+  const visible = activeCategory ? projects.filter((p) => p.category === activeCategory) : projects;
   const hero = getSection(page, "hero");
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "Selected Work — Faisal Hossen",
     description: "A selection of verified project notes covering web experiences, reusable systems, and interactive product work.",
-    hasPart: projects.map((project) => ({ "@type": "CreativeWork", name: project.title, description: project.summary, url: `/work/${project.slug}` })),
+    hasPart: visible.map((project) => ({ "@type": "CreativeWork", name: project.title, description: project.summary, url: `/work/${project.slug}` })),
   };
   return (
     <>
@@ -47,7 +56,35 @@ export default async function WorkPage() {
                 <p>From a clearer flooring website to an editable therapist experience and an AI product flow, each project starts with understanding what people need to do next.</p>
               </div>
             </Reveal>
-            <Reveal delay={0.08}><ProjectGrid projects={projects} /></Reveal>
+            {categories.length > 1 && (
+              <nav aria-label="Filter projects by category" className="work-category-filter">
+                <Link
+                  href="/work"
+                  aria-current={!activeCategory ? "page" : undefined}
+                  className={!activeCategory ? "is-active" : undefined}
+                >
+                  All projects
+                </Link>
+                {categories.map((c) => (
+                  <Link
+                    key={c}
+                    href={`/work?category=${encodeURIComponent(c)}`}
+                    aria-current={activeCategory === c ? "page" : undefined}
+                    className={activeCategory === c ? "is-active" : undefined}
+                  >
+                    {c}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            {visible.length > 0 ? (
+              <Reveal delay={0.08}><ProjectGrid projects={visible} /></Reveal>
+            ) : (
+              <div role="status" className="work-no-results">
+                <p>No projects found in this category yet.</p>
+                <Link href="/work" className="room-button room-button-secondary">Show all projects</Link>
+              </div>
+            )}
           </div>
         </section>
         <section className="section-shell work-index-footer-note">

@@ -9,6 +9,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:verify-seed": "tsx scripts/verify-seed.ts",
+    "db:seed-projects": "tsx scripts/seed-projects.ts",
     "db:bootstrap-owner": "tsx scripts/bootstrap-owner.ts",
     "typecheck": "tsc --noEmit",
     "test": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/*.test.ts"
