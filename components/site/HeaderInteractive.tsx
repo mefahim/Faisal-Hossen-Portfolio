@@ -9,7 +9,20 @@ import { ThemeToggle } from "./ThemeToggle";
 export type PublicNavLink = { href: string; label: string };
 export function HeaderInteractive({ links, siteName }: { links: PublicNavLink[]; siteName: string }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+
+  // Header shadow on scroll (Phase 02 mockup, Phase 04): an instant state
+  // change, no transition — the transform/opacity-only motion rule is
+  // not broken by animating a shadow.
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 8);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Closing the mobile menu returns focus to the trigger, so keyboard
   // users are never left on an unmounted link.
@@ -27,7 +40,7 @@ export function HeaderInteractive({ links, siteName }: { links: PublicNavLink[];
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, closeMenu]);
 
-  return <header className="site-header"><div className="header-inner">
+  return <header className={`site-header${scrolled ? " is-scrolled" : ""}`}><div className="header-inner">
     <Link className="wordmark" href="/" aria-label={`${siteName} home`}>{siteName.toUpperCase()}<span aria-hidden="true">·</span></Link>
     <nav className="desktop-nav" aria-label="Primary navigation">{links.map((link) => <Link key={`${link.href}:${link.label}`} href={link.href}>{link.label}</Link>)}</nav>
     <div className="header-actions">

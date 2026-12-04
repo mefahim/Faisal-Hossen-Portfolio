@@ -63,6 +63,17 @@ export function ContactForm() {
     if (Object.keys(nextErrors).length > 0) {
       setStatus("error");
       setFormMessage("Please check the highlighted fields and try again.");
+      // Move keyboard focus to the first invalid field so the error is
+      // found without hunting (the inline message alone is easy to miss).
+      const firstErrorField = (Object.keys(nextErrors) as (keyof ContactFields)[])[0];
+      const fieldIds: Record<keyof ContactFields, string> = {
+        name: "contact-name",
+        email: "contact-email",
+        company: "contact-company",
+        subject: "contact-subject",
+        message: "contact-message",
+      };
+      document.getElementById(fieldIds[firstErrorField])?.focus();
       return;
     }
 

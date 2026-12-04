@@ -10,7 +10,7 @@
   z-index: 100;
   padding: 0.75rem 1.25rem;
   background: var(--ink, #11130f);
-  color: #fff;
+  color: var(--surface, #fbfaf7);
   border-radius: 0.5rem;
   text-decoration: none;
   font-weight: 600;
@@ -18,7 +18,7 @@
 }
 .skip-link:focus-visible {
   top: 1rem;
-  outline: 3px solid #b6ff45;
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -27,15 +27,16 @@
   --surface: #fbfaf7;
   --surface-2: #eeece6;
   --ink: #11130f;
-  --muted: #6f716b;
+  --muted: #676963;
   --muted-strong: #5b5d57;
   --line: rgba(17, 19, 15, 0.12);
   --accent: #b6ff45;
+  --on-accent: #11130f;
   --error: #a04a3f;
   --success-text: #477b1e;
   --success-icon: #578a19;
   --on-ink-muted: #a2a79c;
-  --on-ink-dim: #777d73;
+  --on-ink-dim: #80827b;
   --max-width: 1240px;
   --gutter: clamp(1.25rem, 3.3vw, 4.5rem);
   /* Motion tokens (Phase 02 experience direction) */
@@ -58,11 +59,30 @@
   --muted-strong: #c2c5b9;
   --line: rgba(242, 241, 234, 0.14);
   --accent: #b6ff45;
+  --on-accent: #11130f;
   --error: #f0a8a0;
   --success-text: #9ed16a;
   --success-icon: #9ed16a;
-  --on-ink-muted: #a2a79c;
-  --on-ink-dim: #777d73;
+  --on-ink-muted: #5b5d57;
+  --on-ink-dim: #676963;
+}
+
+/* Dark theme: --ink backgrounds (footer, contrast band, contact card,
+   active chips) become LIGHT, so chartreuse text/icons on them are
+   1.07:1 — invisible (measured, axe). The darkened accent below is
+   color-mix 40% accent + 60% on-accent = #537125, 4.94:1 on #f2f1ea,
+   so it passes AA as text (4.5:1) and as icon (3:1). */
+[data-theme="dark"] .contrast-mark,
+[data-theme="dark"] .contrast-footnote svg,
+[data-theme="dark"] .footer-phone svg,
+[data-theme="dark"] .footer-phone:hover,
+[data-theme="dark"] .footer-socials a:hover,
+[data-theme="dark"] .contact-list svg,
+[data-theme="dark"] .contact-phone > svg:first-child,
+[data-theme="dark"] .contact-phone:hover > svg:last-child,
+[data-theme="dark"] .contact-socials a:hover,
+[data-theme="dark"] .problem-chip.is-active svg {
+  color: color-mix(in srgb, var(--accent) 40%, var(--on-accent));
 }
 
 * { box-sizing: border-box; }
@@ -81,9 +101,28 @@ body {
 body::selection { background: var(--accent); color: var(--ink); }
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
+/* Focus (Phase 04, measured): the accent outline was 1.09:1 against the
+   light page background — effectively invisible on keyboard tab-through
+   (axe focus check + computed styles, 2026-12-04). The default outline
+   is now ink: 16.85:1 on light bg, 16.37:1 on dark bg, 15.46:1 on the
+   accent CTA band. On ink-background bands the ink outline would vanish,
+   so those contexts keep the accent outline in light mode (15.46:1 on
+   ink) and use the dark surface colour in dark mode, when the band itself
+   is light (15.05:1 on #f2f1ea). */
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink);
   outline-offset: 4px;
+}
+.site-footer :focus-visible, .contact-details-card :focus-visible, .contrast-band :focus-visible {
+  outline-color: var(--accent);
+}
+[data-theme="dark"] .site-footer :focus-visible, [data-theme="dark"] .contact-details-card :focus-visible, [data-theme="dark"] .contrast-band :focus-visible {
+  outline-color: var(--surface);
+}
+/* Text on the accent band must stay dark ink in both themes (dark --ink
+   is light, 1.07:1 on accent — measured). */
+.cta-band :focus-visible {
+  outline-color: var(--on-accent);
 }
 
 .site-header {
@@ -93,6 +132,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+/* Header shadow on scroll (Phase 02 mockup, Phase 04). Applied as an
+   instant state change by HeaderInteractive — no transition, so the
+   transform/opacity-only motion rule is not broken. */
+.site-header.is-scrolled {
+  box-shadow: 0 10px 30px rgba(17, 19, 15, 0.09);
 }
 .header-inner {
   align-items: center;
@@ -230,9 +275,9 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 
 .cta-band { background: var(--accent); }
 .cta-inner { padding-bottom: clamp(6rem, 11vw, 10rem); padding-top: clamp(6rem, 11vw, 10rem); }
-.cta-inner h2 { font-size: clamp(3.8rem, 8vw, 8.5rem); max-width: 850px; }
-.cta-inner h2 em { color: rgba(17,19,15,0.46); }
-.cta-supporting { font-size: clamp(1rem, 1.5vw, 1.2rem); max-width: 400px; }
+.cta-inner h2 { color: var(--on-accent); font-size: clamp(3.8rem, 8vw, 8.5rem); max-width: 850px; }
+.cta-inner h2 em { color: rgba(17,19,15,0.52); }
+.cta-supporting { color: var(--on-accent); font-size: clamp(1rem, 1.5vw, 1.2rem); max-width: 400px; }
 .cta-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 2.2rem; }
 .cta-actions .button-primary { background: var(--ink); color: var(--surface); }
 .cta-note { color: rgba(17,19,15,0.62); font-size: 0.75rem; max-width: 290px; }
@@ -320,7 +365,7 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .project-card-image-content { object-fit: cover; transition: transform 500ms cubic-bezier(.2,.7,.2,1); }
 .project-card-image:hover .project-card-image-content, .project-card-image:focus-visible .project-card-image-content, .project-card:hover .project-card-image-content { transform: scale(1.035); }
 .project-card-arrow { align-items: center; background: var(--ink); border-radius: 50%; bottom: 1rem; color: var(--surface); display: flex; height: 44px; justify-content: center; position: absolute; right: 1rem; transition: background 220ms ease, color 220ms ease, transform 220ms ease; width: 44px; z-index: 1; }
-.project-card:hover .project-card-arrow, .project-card-image:focus-visible .project-card-arrow { background: var(--accent); color: var(--ink); transform: translate(2px, -2px); }
+.project-card:hover .project-card-arrow, .project-card-image:focus-visible .project-card-arrow { background: var(--accent); color: var(--on-accent); transform: translate(2px, -2px); }
 .project-card-body { padding-top: 1.1rem; }
 .project-card-featured .project-card-body { align-self: center; padding-top: 0; }
 .project-card-meta { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 0.7rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; }
@@ -491,7 +536,7 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .form-field input, .form-field textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 0; color: var(--ink); font: inherit; font-size: 0.9rem; min-height: 48px; padding: 0.75rem 0.85rem; resize: vertical; width: 100%; }
 .form-field textarea { min-height: 160px; }
 .form-field input::placeholder, .form-field textarea::placeholder { color: var(--muted); }
-.form-field input:focus, .form-field textarea:focus { border-color: var(--ink); outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+.form-field input:focus, .form-field textarea:focus { border-color: var(--ink); outline: 3px solid var(--ink); outline-offset: 2px; }
 .form-field input[aria-invalid="true"], .form-field textarea[aria-invalid="true"] { border-color: var(--error); }
 .form-error { color: var(--error); display: block; font-size: 0.7rem; margin-top: 0.4rem; }
 .contact-form-actions { align-items: start; display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; margin-top: 1.5rem; }
@@ -517,7 +562,7 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .contact-phone > svg:last-child { color: var(--on-ink-muted); margin-left: auto; }
 .contact-phone:hover > svg:last-child { color: var(--accent); transform: translate(2px, -2px); }
 .contact-socials { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.3rem; }
-.contact-socials a { align-items: center; border-bottom: 1px solid rgba(251,250,247,0.12); color: #d7d9d2; display: flex; font-size: 0.75rem; gap: 0.5rem; padding: 0.75rem 0; }
+.contact-socials a { align-items: center; border-bottom: 1px solid rgba(251,250,247,0.12); color: var(--on-ink-muted); display: flex; font-size: 0.75rem; gap: 0.5rem; padding: 0.75rem 0; }
 .contact-socials a:nth-child(odd) { margin-right: 1rem; }
 .contact-socials a:hover { color: var(--accent); }
 .contact-socials a svg:last-child { margin-left: auto; }
@@ -579,7 +624,7 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
   .carousel-nav-button:disabled { cursor: default; opacity: 0.35; }
   .carousel-nav-button:active:not(:disabled) { transform: scale(var(--press-scale)); }
   .carousel-dots { align-items: center; display: flex; gap: 0.1rem; margin: 0 auto; }
-  .carousel-dot { align-items: center; background: transparent; border: 0; cursor: pointer; display: inline-flex; height: 44px; justify-content: center; padding: 0; width: 28px; }
+  .carousel-dot { align-items: center; background: transparent; border: 0; cursor: pointer; display: inline-flex; height: 44px; justify-content: center; padding: 0; width: 44px; }
   .carousel-dot i { background: var(--line); border-radius: 999px; display: block; height: 6px; transition: background var(--dur-fast) ease, width var(--dur-fast) ease; width: 6px; }
   .carousel-dot.is-active i { background: var(--ink); width: 18px; }
   .carousel-progress { background: var(--line); border-radius: 999px; flex: 1 1 auto; height: 3px; overflow: hidden; }

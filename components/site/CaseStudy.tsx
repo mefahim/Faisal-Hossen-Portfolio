@@ -7,6 +7,7 @@ import { optimizedImageSrc } from "@/lib/images";
 import { hasContent, safeExternalUrl, sectionHasContent, validItems } from "@/lib/project-render";
 import { CaseStudyNav, type CaseStudyNavItem } from "./CaseStudyNav";
 import { ReadingProgress } from "./ReadingProgress";
+import { Reveal } from "./Reveal";
 
 type CaseStudyProps = {
   project: CmsProject;
@@ -153,7 +154,7 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
         </div>
         <div className="case-study-content">
           {showOverview && (
-            <section className="case-study-section" aria-labelledby="overview-title">
+            <Reveal><section className="case-study-section" aria-labelledby="overview-title">
               <p className="eyebrow">Overview{hasContent(project.overviewHeading) ? ` / ${project.overviewHeading}` : ""}</p>
               {hasContent(project.overviewHeading) && <h2 id="overview-title">{project.overviewHeading}</h2>}
               {hasContent(project.introduction) && <p>{project.introduction}</p>}
@@ -166,10 +167,10 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                 </ul>
               )}
               {hasContent(project.targetAudience) && <p><strong>Audience:</strong> {project.targetAudience}</p>}
-            </section>
+            </section></Reveal>
           )}
 
-          <section className="case-study-section" id="case-challenge" aria-labelledby="challenge-title">
+          <Reveal><section className="case-study-section" id="case-challenge" aria-labelledby="challenge-title">
             <p className="eyebrow">01 / {project.challengeLabel}</p>
             <h2 id="challenge-title">The question was how to make the next step clearer.</h2>
             <p>{project.challenge}</p>
@@ -183,9 +184,9 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
             {validItems(project.painPoints).length > 0 && (
               <p><strong>Pain points:</strong> {validItems(project.painPoints).join("; ")}</p>
             )}
-          </section>
+          </section></Reveal>
 
-          <section className="case-study-section case-study-solution" id="case-solution" aria-labelledby="solution-title">
+          <Reveal><section className="case-study-section case-study-solution" id="case-solution" aria-labelledby="solution-title">
             <div>
               <p className="eyebrow">02 / {project.solutionLabel}</p>
               <h2 id="solution-title">The work made the experience easier to understand and use.</h2>
@@ -205,16 +206,16 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                 ))}
               </ul>
             )}
-          </section>
+          </section></Reveal>
 
-          <section className="case-study-section case-study-approach" id="case-approach" aria-labelledby="approach-title">
+          <Reveal><section className="case-study-section case-study-approach" id="case-approach" aria-labelledby="approach-title">
             <p className="eyebrow">03 / {project.approachLabel}</p>
             <h2 id="approach-title">A system that holds the important details.</h2>
             <p>{project.approach}</p>
-          </section>
+          </section></Reveal>
 
           {!showResults && !hasContent(project.experienceChange) && (
-            <section className="case-study-section" aria-labelledby="outcome-tbd-title">
+            <Reveal><section className="case-study-section" aria-labelledby="outcome-tbd-title">
               <p className="eyebrow">04 / Outcome</p>
               <h2 id="outcome-tbd-title">The outcome, once it is confirmed.</h2>
               <div className="outcome-tbd">
@@ -225,11 +226,11 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                 <span className="tbd-tag">Client quote — TBD</span>
                 <p><strong>No quote is published yet.</strong> The client&apos;s own words will appear here only with their permission.</p>
               </div>
-            </section>
+            </section></Reveal>
           )}
 
           {showProcess && (
-            <section className="case-study-section" aria-labelledby="process-title">
+            <Reveal><section className="case-study-section" aria-labelledby="process-title">
               <p className="eyebrow">Process</p>
               <h2 id="process-title">How the work unfolded.</h2>
               <ol className="solution-list">
@@ -244,11 +245,11 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                   </li>
                 ))}
               </ol>
-            </section>
+            </section></Reveal>
           )}
 
           {showResults && (
-            <section className="case-study-section" id="case-results" aria-labelledby="results-title">
+            <Reveal><section className="case-study-section" id="case-results" aria-labelledby="results-title">
               <p className="eyebrow">Results</p>
               {hasContent(project.resultsHeading) && <h2 id="results-title">{project.resultsHeading}</h2>}
               {hasContent(project.resultsSummary) && <p>{project.resultsSummary}</p>}
@@ -277,11 +278,11 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                   <p><strong>No numbers or quotes are published yet.</strong> A measurable result and the client&apos;s own words will appear here once confirmed with the client — nothing is invented or estimated.</p>
                 </div>
               )}
-            </section>
+            </section></Reveal>
           )}
 
           {showGallery && (
-            <section className="case-study-section" aria-labelledby="gallery-title">
+            <Reveal><section className="case-study-section" aria-labelledby="gallery-title">
               <p className="eyebrow">Gallery</p>
               <h2 id="gallery-title">Selected views.</h2>
               <div className="case-study-gallery">
@@ -292,22 +293,22 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                   </figure>
                 ))}
               </div>
-            </section>
+            </section></Reveal>
           )}
 
           {hasContent(project.experienceChange) && (
-            <section className="case-study-change" id="case-change" aria-labelledby="change-title">
+            <Reveal><section className="case-study-change" id="case-change" aria-labelledby="change-title">
               <p className="eyebrow">04 / What changed in the experience</p>
               <h2 id="change-title">Less ambiguity. A more deliberate path through the work.</h2>
               <p>{project.experienceChange}</p>
-            </section>
+            </section></Reveal>
           )}
 
           {focus.length > 0 && (
-            <section className="case-study-section" aria-label="Focus areas">
+            <Reveal><section className="case-study-section" aria-label="Focus areas">
               <p className="eyebrow">Focus</p>
               <p>{focus.join(" · ")}</p>
-            </section>
+            </section></Reveal>
           )}
         </div>
       </section>

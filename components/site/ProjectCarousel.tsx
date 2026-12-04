@@ -79,13 +79,12 @@ export function ProjectCarousel({ projects, className = "" }: ProjectCarouselPro
           >
             <ChevronLeft aria-hidden="true" size={20} />
           </button>
-          <div className="carousel-dots" role="tablist" aria-label="Choose project">
+          <div className="carousel-dots" aria-label="Choose project">
             {projects.map((project, index) => (
               <button
                 key={project.slug}
                 type="button"
-                role="tab"
-                aria-selected={index === activeIndex}
+                aria-current={index === activeIndex ? "true" : undefined}
                 aria-label={`Go to project ${index + 1}: ${project.title}`}
                 className={`carousel-dot${index === activeIndex ? " is-active" : ""}`}
                 onClick={() => scrollToIndex(index)}
