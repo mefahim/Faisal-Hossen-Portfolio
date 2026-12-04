@@ -1,9 +1,55 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+
 import type { NextConfig } from "next";
+
+// Deterministic build ID (Phase 03 CSP hardening). Next.js embeds the
+// build ID in the first inline flight script of every page
+// (`"b":"<buildId>"`), so a random build ID makes those scripts — and
+// therefore their SHA-256 CSP hashes — change on every build (measured
+// 2026-12-04: 10 of 142 hashes differed between two identical builds).
+// The ID below is a hash of the build-affecting source files, so it is
+// identical for identical source (the two builds in scripts/build.mjs
+// produce identical HTML) and changes whenever the source changes (so
+// `/_next/static/<buildId>/` URLs still cache-bust on deploy).
+// Deliberately EXCLUDED: lib/csp-hashes.ts (regenerated between the two
+// builds — including it would change the ID and defeat the point),
+// .next, node_modules, .git, tests and docs (they do not affect the build).
+function sourceBuildId(): string {
+  const roots = ["app", "components", "lib", "public", "content", "scripts"];
+  const files = ["middleware.ts", "next.config.ts", "package.json", "pnpm-lock.yaml", "tsconfig.json", "tailwind.config.ts", "postcss.config.mjs"];
+  const hash = createHash("sha256");
+  const addFile = (rel: string, abs: string) => {
+    if (rel === "lib/csp-hashes.ts") return;
+    hash.update(rel + "\0");
+    hash.update(readFileSync(abs));
+    hash.update("\0");
+  };
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const abs = path.join(dir, entry.name);
+      const rel = path.relative(process.cwd(), abs).split(path.sep).join("/");
+      if (entry.isDirectory()) walk(abs);
+      else if (entry.isFile()) addFile(rel, abs);
+    }
+  };
+  for (const root of roots) {
+    const abs = path.join(process.cwd(), root);
+    if (existsSync(abs)) walk(abs);
+  }
+  for (const file of files) {
+    const abs = path.join(process.cwd(), file);
+    if (existsSync(abs)) addFile(file, abs);
+  }
+  return hash.digest("base64url").slice(0, 21);
+}
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   output: "standalone",
+  generateBuildId: async () => sourceBuildId(),
   outputFileTracingIncludes: {
     "/*": ["./node_modules/react-dom/**/*"],
   },

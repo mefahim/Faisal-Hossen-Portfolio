@@ -27,17 +27,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${sans.variable} ${display.variable}`}>
-        {/* Theme init (Phase 03): set data-theme before hydration so the
-            stored choice (or OS preference on first visit) applies without
-            a flash. Default is light. next/script (not a raw inline tag)
-            so the CSP nonce from middleware applies to it. */}
-        <Script
-          id="fh-theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('fh-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
-          }}
-        />
+        {/* Theme init (Phase 03 CSP hardening): set data-theme before
+            hydration so the stored choice (or OS preference on first
+            visit) applies without a flash. Default is light. External
+            file (public/theme-init.js) so no inline script is needed —
+            the strict hash CSP allows it via 'self'. */}
+        <Script id="fh-theme-init" src="/theme-init.js" strategy="beforeInteractive" />
         <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
         <StickyMobileCta />

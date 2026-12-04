@@ -53,14 +53,11 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
         src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
         strategy="afterInteractive"
       />
-      <Script id="ga4-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${measurementId}');
-        `}
-      </Script>
+      {/* GA4 init (Phase 03 CSP hardening): external file
+          (public/ga-init.js) so no inline script is needed — the strict
+          hash CSP allows it via 'self'. The measurement ID travels as a
+          data attribute, which ga-init.js reads itself. */}
+      <Script id="ga4-init" src="/ga-init.js" data-ga-id={measurementId} strategy="afterInteractive" />
       <Suspense fallback={null}>
         <TrackPageViews measurementId={measurementId} />
       </Suspense>
