@@ -695,3 +695,50 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .not-found-hero { padding-bottom: clamp(4rem, 8vw, 7rem); padding-top: clamp(5rem, 10vw, 9rem); }
 .not-found-hero h1 { font-size: clamp(3.8rem, 8vw, 8.4rem); max-width: 900px; }
 .not-found-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+
+/* Insights (Phase 04) — index, empty state, and post reading experience.
+   Tokens only; dark theme comes from the shared [data-theme="dark"]
+   values. Touch targets are 44px minimum, like the case-study nav. */
+.insights-page { padding-bottom: clamp(5rem, 10vw, 9rem); }
+.insights-hero { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.insights-section { padding-bottom: clamp(4rem, 8vw, 7rem); }
+.insights-empty { border-top: 1px solid var(--line); max-width: 640px; padding-top: clamp(2rem, 4vw, 3rem); }
+.insights-empty h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
+.insights-empty p { color: var(--muted); line-height: 1.7; max-width: 560px; }
+.insight-list { border-top: 1px solid var(--line); list-style: none; margin: 0; padding: 0; }
+.insight-card { border-bottom: 1px solid var(--line); }
+.insight-card-link { align-items: center; display: flex; gap: 1rem; min-height: 44px; padding: 1.25rem 0; }
+.insight-card-link:hover .insight-card-title { color: var(--muted); }
+.insight-card-date { color: var(--muted); flex: 0 0 auto; font-size: 0.8rem; min-width: 130px; }
+.insight-card-title { flex: 1 1 auto; font-family: var(--font-display), sans-serif; font-size: clamp(1.4rem, 2.6vw, 2.1rem); letter-spacing: -0.04em; line-height: 1.1; min-width: 0; overflow-wrap: break-word; }
+.insight-card-link svg { color: var(--muted); flex: 0 0 auto; }
+@media (max-width: 800px) {
+  .insight-card-link { align-items: start; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .insight-card-date { min-width: 0; width: 100%; }
+}
+
+/* Insight post */
+.insight-post-page { padding-bottom: clamp(5rem, 10vw, 9rem); }
+.insight-post-hero { padding-bottom: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(4rem, 8vw, 7rem); }
+.insight-post-hero h1 { font-size: clamp(2.6rem, 6vw, 5.5rem); max-width: 900px; overflow-wrap: break-word; }
+.insight-post-hero .eyebrow { margin-bottom: 1rem; }
+.insight-post-meta { color: var(--muted); font-size: 0.85rem; margin-top: 1.25rem; }
+.insight-draft-banner { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin: 0 0 2rem; max-width: 720px; padding: 1rem 1.25rem; }
+.insight-draft-banner strong { color: var(--ink); }
+.insight-post-section { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.insight-body { max-width: 720px; min-width: 0; }
+.insight-body h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); margin: 2.5rem 0 1rem; scroll-margin-top: 140px; }
+.insight-body h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); margin: 2rem 0 0.75rem; scroll-margin-top: 140px; }
+.insight-body p { line-height: 1.75; margin: 0 0 1.25rem; max-width: 680px; overflow-wrap: break-word; }
+.insight-body ul, .insight-body ol { line-height: 1.7; margin: 0 0 1.5rem; max-width: 680px; padding-left: 1.35rem; }
+.insight-body li { margin-bottom: 0.5rem; overflow-wrap: break-word; }
+.insight-body li strong, .insight-body p strong { font-weight: 600; }
+.insight-body a { border-bottom: 1px solid var(--ink); color: var(--ink); padding-bottom: 0.1rem; }
+.insight-body a:hover { color: var(--muted); }
+.insight-body blockquote { border-left: 3px solid var(--accent); margin: 0 0 1.5rem; padding: 0.25rem 0 0.25rem 1.25rem; }
+.insight-body blockquote p { color: var(--muted); margin: 0; }
+.insight-body code { background: var(--surface-2); border-radius: 4px; font-size: 0.85em; padding: 0.15em 0.35em; }
+.insight-post-footer { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.insight-post-cta { align-items: center; display: flex; gap: 1rem; justify-content: space-between; min-height: 44px; }
+.insight-post-cta span { font-family: var(--font-display), sans-serif; font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: -0.04em; line-height: 1.05; }
+.insight-post-cta:hover { color: var(--muted); }

@@ -146,12 +146,13 @@ export async function getPublishedProjectDates(): Promise<Map<string, Date>> {
   } catch { return new Map(); }
 }
 export async function getPublishedNavigation(location: "header" | "footer" = "header") {
-  // Phase 02 IA: header carries the five live public sections (Insights
-  // joins once its route launches in Phase 04); the footer carries Now
-  // and Privacy, which stay out of the header.
+  // Phase 04 IA (UX_IA.md §1.2): header carries the six live public
+  // sections — Home · Work · Services · About · Insights · Contact.
+  // The footer carries Insights too, plus Now and Privacy, which stay
+  // out of the header.
   const defaults = location === "header"
-    ? [{ href: "/", label: "Home" }, { href: "/work", label: "Work" }, { href: "/services", label: "Services" }, { href: "/about", label: "About" }, { href: "/contact", label: "Contact" }]
-    : [{ href: "/work", label: "Work" }, { href: "/about", label: "About" }, { href: "/contact", label: "Contact" }, { href: "/now", label: "Now" }, { href: "/privacy", label: "Privacy" }];
+    ? [{ href: "/", label: "Home" }, { href: "/work", label: "Work" }, { href: "/services", label: "Services" }, { href: "/about", label: "About" }, { href: "/insights", label: "Insights" }, { href: "/contact", label: "Contact" }]
+    : [{ href: "/work", label: "Work" }, { href: "/about", label: "About" }, { href: "/insights", label: "Insights" }, { href: "/contact", label: "Contact" }, { href: "/now", label: "Now" }, { href: "/privacy", label: "Privacy" }];
   if (!databaseMode()) return defaults;
   let rows: { published: Record<string, unknown> | null; visible: boolean }[];
   try { rows = (await query<{ published: Record<string, unknown> | null; visible: boolean }>("SELECT published,visible FROM navigation_items WHERE location=$1 AND status='published' ORDER BY position,id", [location])).rows; }

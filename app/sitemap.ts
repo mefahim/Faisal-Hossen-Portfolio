@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { projects as fileProjects } from "@/content/projects";
+import { getInsightPosts } from "@/lib/insights";
 import { getPublishedProjectDates, getPublishedProjects } from "@/lib/server/content/public";
 
 /**
@@ -12,6 +13,9 @@ import { getPublishedProjectDates, getPublishedProjects } from "@/lib/server/con
  *   /services    app/services/page.tsx 2026-12-04 5a777a6
  *   /now         app/now/page.tsx    2026-12-04 5a777a6
  *   /privacy     app/privacy/page.tsx 2026-12-04 5a777a6
+ *   /insights    app/insights/page.tsx 2026-12-04 (Phase 04 — created this day)
+ * Published Insight posts use their own frontmatter date as lastmod;
+ * drafts are never in the sitemap.
  * When a page file changes, update its date here to that change's date.
  * (Previous values, kept for the record: / and /work 2026-10-15,
  * /about and /contact 2026-10-14 — all four files changed in 5a777a6.)
@@ -24,6 +28,7 @@ const STATIC_LAST_MODIFIED: Record<string, Date> = {
   "/services": new Date("2026-12-04T16:30:03+06:00"),
   "/now": new Date("2026-12-04T16:30:03+06:00"),
   "/privacy": new Date("2026-12-04T16:30:03+06:00"),
+  "/insights": new Date("2026-12-04T21:20:00+06:00"),
 };
 
 /**
@@ -42,12 +47,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const [projects, dates] = await Promise.all([getPublishedProjects(), getPublishedProjectDates()]);
   const projectSlugs = projects.length ? projects.map((project) => project.slug) : fileProjects.map((project) => project.slug);
-  const paths = ["/", "/work", "/about", "/contact", "/services", "/now", "/privacy", ...projectSlugs.map((slug) => `/work/${slug}`)];
+  // Published Insight posts only — drafts are never advertised.
+  const insightPosts = getInsightPosts();
+  const paths = ["/", "/work", "/about", "/contact", "/services", "/now", "/privacy", "/insights", ...projectSlugs.map((slug) => `/work/${slug}`), ...insightPosts.map((post) => `/insights/${post.slug}`)];
   return paths.map((path) => {
     const slug = path.startsWith("/work/") ? path.slice("/work/".length) : null;
+    const insightSlug = path.startsWith("/insights/") ? path.slice("/insights/".length) : null;
+    const insight = insightSlug ? insightPosts.find((post) => post.slug === insightSlug) : undefined;
     const lastModified = slug
       ? (dates.get(slug) ?? FILE_PROJECT_LAST_MODIFIED[slug])
-      : STATIC_LAST_MODIFIED[path];
+      : insight?.date
+        ? new Date(`${insight.date}T00:00:00+06:00`)
+        : STATIC_LAST_MODIFIED[path];
     return { url: origin ? `${origin}${path}` : path, ...(lastModified ? { lastModified } : {}) };
   });
 }

@@ -56,6 +56,46 @@ export function getInsightDrafts(): InsightPostMeta[] {
   return getAllInsightMeta().filter((post) => post.draft);
 }
 
+export type InsightPost = InsightPostMeta & { body: string };
+
+/**
+ * Read one post (published or draft) by slug, with its markdown body
+ * (frontmatter stripped). Returns null for an unknown slug or a slug
+ * that is not a plain file name — slugs never reach the filesystem
+ * unchecked. The caller decides what a draft may be used for: drafts
+ * are never listed as published posts (see getInsightPosts).
+ */
+export function getInsightPost(slug: string): InsightPost | null {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) return null;
+  if (!existsSync(INSIGHTS_DIR)) return null;
+  for (const ext of [".mdx", ".md"]) {
+    const path = join(INSIGHTS_DIR, `${slug}${ext}`);
+    if (!existsSync(path)) continue;
+    const source = readFileSync(path, "utf8");
+    const fields = parseFrontmatter(source);
+    const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+    return {
+      slug,
+      title: fields.title ?? slug,
+      date: fields.date ?? "",
+      draft: fields.draft === "true",
+      body,
+    };
+  }
+  return null;
+}
+
+/** Slugs of every insight file (published + drafts) — for static params.
+ *  The sitemap and the index use getInsightPosts() instead, so drafts
+ *  are never advertised as published posts. */
+export function getInsightSlugs(): string[] {
+  if (!existsSync(INSIGHTS_DIR)) return [];
+  return readdirSync(INSIGHTS_DIR)
+    .filter((file) => file.endsWith(".mdx") || file.endsWith(".md"))
+    .map((file) => file.replace(/\.(mdx|md)$/, ""))
+    .sort();
+}
+
 function getAllInsightMeta(): InsightPostMeta[] {
   const posts: InsightPostMeta[] = [];
   for (const file of readdirSync(INSIGHTS_DIR)) {
