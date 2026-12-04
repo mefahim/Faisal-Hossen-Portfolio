@@ -7,9 +7,13 @@ import { optimizedImageSrc } from "@/lib/images";
 type ProjectCardProps = {
   project: Project;
   featured?: boolean;
+  /** Preload this card's image (fetchpriority high). Only for images that
+      are actually above the fold — e.g. /work's first card. The home
+      carousel's first card is far below the fold, so it stays lazy. */
+  priorityImage?: boolean;
 };
 
-export function ProjectCard({ project, featured = false }: ProjectCardProps) {
+export function ProjectCard({ project, featured = false, priorityImage = false }: ProjectCardProps) {
   return (
     <article className={`project-card${featured ? " project-card-featured" : ""}`}>
       <Link className="project-card-image" href={`/work/${project.slug}`} aria-label={`Read the ${project.title} case study`}>
@@ -17,7 +21,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
           src={optimizedImageSrc(project.image) ?? project.image}
           alt={project.imageAlt}
           fill
-          priority={featured}
+          priority={priorityImage}
           quality={82}
           sizes={featured ? "(max-width: 800px) 100vw, 66vw" : "(max-width: 800px) 100vw, 33vw"}
           className="project-card-image-content"

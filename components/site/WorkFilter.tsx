@@ -71,7 +71,7 @@ export function WorkFilter({ projects, categories }: WorkFilterProps) {
         </p>
       </div>
       {visible.length > 0 ? (
-        <ProjectCarousel projects={visible} />
+        <ProjectCarousel projects={visible} prioritizeFirstImage />
       ) : (
         <div role="status" className="work-no-results">
           <p>No projects found in this category yet.</p>

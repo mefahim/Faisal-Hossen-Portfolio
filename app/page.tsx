@@ -42,9 +42,14 @@ export default async function HomePage() {
             <Reveal>
               <p className="eyebrow hero-eyebrow"><span className="status-dot" aria-hidden="true" /> {typeof hero.eyebrow === "string" ? hero.eyebrow : "Available for new projects"}</p>
             </Reveal>
-            <Reveal delay={0.05}>
-              <h1>{typeof hero.heading === "string" ? hero.heading : "Digital Problem Solver"}</h1>
-            </Reveal>
+            {/* LCP (measured 2026-12-04): the H1 is the home LCP element.
+                It must NOT be wrapped in <Reveal> — Reveal renders
+                inline opacity:0 in the SSR HTML and only animates it
+                back after hydration, so the H1 could not paint until
+                ~1.2–2.1s (unthrottled localhost) / 2.2–6.1s (throttled
+                Lighthouse). Rendered plain, it paints with the SSR
+                HTML at ~0.5s. The rest of the hero keeps its reveal. */}
+            <h1>{typeof hero.heading === "string" ? hero.heading : "Digital Problem Solver"}</h1>
             <Reveal delay={0.1}>
               <p className="hero-supporting">{typeof hero.supporting === "string" ? hero.supporting : "I build white-label WordPress and web development for agencies, and conversion-focused websites for small businesses — so their clients get real outcomes, not just pages."}</p>
             </Reveal>

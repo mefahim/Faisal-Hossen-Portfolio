@@ -8,6 +8,10 @@ import { ProjectCard } from "./ProjectCard";
 type ProjectCarouselProps = {
   projects: Project[];
   className?: string;
+  /** Preload the first card's image. Only for pages where the carousel is
+      the main content (/work) — on home the carousel is far below the
+      fold, so its images stay lazy (LCP fix, 2026-12-04). */
+  prioritizeFirstImage?: boolean;
 };
 
 /**
@@ -17,7 +21,7 @@ type ProjectCarouselProps = {
  * and a progress bar. Swipe is never the only path. Reduced motion turns
  * the smooth scroll into an instant one.
  */
-export function ProjectCarousel({ projects, className = "" }: ProjectCarouselProps) {
+export function ProjectCarousel({ projects, className = "", prioritizeFirstImage = false }: ProjectCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -65,7 +69,7 @@ export function ProjectCarousel({ projects, className = "" }: ProjectCarouselPro
           the plain grid, on mobile it is the snap-scrolling flex row. */}
       <div ref={trackRef} onScroll={updateFromScroll} className={`project-grid project-carousel ${className}`.trim()}>
         {projects.map((project, index) => (
-          <ProjectCard key={project.slug} project={project} featured={index === 0} />
+          <ProjectCard key={project.slug} project={project} featured={index === 0} priorityImage={prioritizeFirstImage && index === 0} />
         ))}
       </div>
       {projects.length > 1 && (

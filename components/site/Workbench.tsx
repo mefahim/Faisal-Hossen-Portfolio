@@ -23,7 +23,6 @@ export function Workbench() {
             alt="Faisal Hossen standing outdoors in a navy shirt"
             fill
             sizes="(max-width: 768px) 88vw, 39vw"
-            priority
           />
           <span className="photo-caption">Real person. Real curiosity.</span>
         </div>
