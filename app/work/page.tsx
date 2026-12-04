@@ -14,8 +14,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return applyPublishedSeo("/work", fallback);
 }
 
-export default async function WorkPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const { category } = await searchParams;
+// Static page (Phase 03 CSP hardening): this page used to `await
+// searchParams`, which forced it dynamic (private, no-cache) and made a
+// hash-based CSP impossible — its inline flight scripts vary per request.
+// The ?category= filter is now applied client-side by <WorkFilter /> on
+// mount (window.location.search), so the prerendered HTML is identical
+// for every request and the page stays static. Trade-off: a shared
+// ?category= link first renders all projects, then filters after
+// hydration; the canonical URL is /work, so no SEO loss.
+export default async function WorkPage() {
   const [allProjects, page] = await Promise.all([getPublishedProjects(), getPublishedPage("/work")]);
   // Only cards with minimum valid content are rendered.
   const projects = allProjects.filter(hasMinimumCardContent);
@@ -26,7 +33,6 @@ export default async function WorkPage({ searchParams }: { searchParams: Promise
     if (c) categoryCounts.set(c, (categoryCounts.get(c) ?? 0) + 1);
   }
   const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const activeCategory = category && categoryCounts.has(category) ? category : null;
   const hero = getSection(page, "hero");
   const structuredData = {
     "@context": "https://schema.org",
@@ -59,7 +65,7 @@ export default async function WorkPage({ searchParams }: { searchParams: Promise
                 <p>From a clearer flooring website to an editable therapist experience and an AI product flow, each project starts with understanding what people need to do next.</p>
               </div>
             </Reveal>
-            <WorkFilter projects={projects} categories={categories} initialCategory={activeCategory} />
+            <WorkFilter projects={projects} categories={categories} />
           </div>
         </section>
         <section className="section-shell work-index-footer-note">

@@ -1,14 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Project } from "@/content/projects";
 import { ProjectCarousel } from "./ProjectCarousel";
 
 type WorkFilterProps = {
   projects: Project[];
   categories: [string, number][];
-  initialCategory: string | null;
 };
 
 /**
@@ -18,10 +17,23 @@ type WorkFilterProps = {
  * The ?category= URL is kept in sync so a filtered view stays shareable.
  * Categories come from the published project data, never hardcoded.
  */
-export function WorkFilter({ projects, categories, initialCategory }: WorkFilterProps) {
+export function WorkFilter({ projects, categories }: WorkFilterProps) {
   const router = useRouter();
-  const [activeCategory, setActiveCategory] = useState<string | null>(initialCategory);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const visible = activeCategory ? projects.filter((project) => project.category === activeCategory) : projects;
+
+  // ?category= deep links (Phase 03 CSP hardening): /work is now a static
+  // page, so the server no longer reads searchParams. The filter is
+  // applied here, client-side, on mount — the page first renders all
+  // projects, then narrows to the linked category after hydration.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("category");
+    if (fromUrl && categories.some(([category]) => category === fromUrl)) {
+      setActiveCategory(fromUrl);
+    }
+    // Run once on mount; categories are static for this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function choose(category: string | null) {
     setActiveCategory(category);
