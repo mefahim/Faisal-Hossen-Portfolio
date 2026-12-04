@@ -43,11 +43,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-// NOTE: Content-Security-Policy is NOT set here. It needs a fresh nonce per
-// request, so it lives in middleware.ts, which sets it on both the request
-// headers (so Next.js 15.5 applies the nonce to its own inline scripts and
-// to next/script tags, including the GA4 init script) and the response
-// headers (so the browser enforces it). A static CSP in next.config would
-// have no nonce and would break GA4 / Next.js inline scripts.
+// NOTE: Content-Security-Policy is NOT set here. It lives in
+// middleware.ts, which sets it on the response. It used to be a
+// per-request nonce policy, but middleware nonces cannot reach
+// prerendered static pages, so a nonce-only script-src blanked them
+// (QA 2026-12-04) — the policy is now a static string with
+// 'unsafe-inline' in script-src only; see middleware.ts for the full
+// reasoning. A static CSP in next.config would work the same way, but
+// the policy stays in middleware next to the auth guard it shares the
+// matcher with.
 
 export default nextConfig;
