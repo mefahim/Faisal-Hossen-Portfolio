@@ -24,8 +24,30 @@ function SocialIcon({ label }: { label: string }) {
 
 export default async function ContactPage() {
   const [settings, page] = await Promise.all([getPublishedSettings(), getPublishedPage("/contact")]);
-  const contactDetails = settings.contactDetails;
+  const { site, contactDetails } = settings;
   const hero = getSection(page, "hero");
+  // Person + ContactPage from content/site.ts values (via settings, which
+  // fall back to those file values). Telephone is contactDetails.phone
+  // ("+8801815676523", content/site.ts:12). No sameAs: social URLs unverified.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        name: site.name,
+        jobTitle: site.label,
+        description: site.supporting,
+        telephone: contactDetails.phone,
+        knowsAbout: site.capabilities,
+      },
+      {
+        "@type": "ContactPage",
+        name: "Contact Faisal Hossen",
+        description: "Start a conversation with Faisal Hossen about a website, product experience, AI, automation, UX, or SEO problem.",
+        about: { "@type": "Person", name: site.name },
+      },
+    ],
+  };
   return (
     <>
       <Header />
@@ -89,6 +111,7 @@ export default async function ContactPage() {
         <section className="section-shell contact-note-band"><ArrowRight aria-hidden="true" size={18} /><p>The form validates in the browser and on the server. Email delivery uses environment-based provider settings; no secret or invented email address is stored in the frontend. Your details are not shared — see the <Link href="/privacy">Privacy page</Link> for what is collected and why.</p></section>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </>
   );
 }

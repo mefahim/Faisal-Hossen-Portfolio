@@ -20,6 +20,16 @@ export default async function AboutPage() {
   const { site, thinkingPrinciples } = settings;
   const hero = getSection(page, "hero");
   const pointOfView = getSection(page, "point-of-view");
+  // Person block from content/site.ts values (via settings, which fall back
+  // to those file values). No sameAs: social URLs are unverified.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: site.name,
+    jobTitle: site.label,
+    description: site.supporting,
+    knowsAbout: site.capabilities,
+  };
   return (
     <>
       <Header />
@@ -79,6 +89,7 @@ export default async function AboutPage() {
         </section>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </>
   );
 }

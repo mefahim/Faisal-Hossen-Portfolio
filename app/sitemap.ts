@@ -5,20 +5,25 @@ import { getPublishedProjectDates, getPublishedProjects } from "@/lib/server/con
 /**
  * Real last-modified dates for the static public pages, taken from the
  * git commit that last changed each page file (never invented):
- *   /            app/page.tsx        2026-10-15 84c1b69
- *   /work        app/work/page.tsx   2026-10-15 d064780
- *   /about       app/about/page.tsx  2026-10-14 8ee4872
- *   /contact     app/contact/page.tsx 2026-10-14 8ee4872
+ *   /            app/page.tsx        2026-12-04 5a777a6
+ *   /work        app/work/page.tsx   2026-12-04 5a777a6
+ *   /about       app/about/page.tsx  2026-12-04 5a777a6
+ *   /contact     app/contact/page.tsx 2026-12-04 5a777a6
+ *   /services    app/services/page.tsx 2026-12-04 5a777a6
+ *   /now         app/now/page.tsx    2026-12-04 5a777a6
+ *   /privacy     app/privacy/page.tsx 2026-12-04 5a777a6
  * When a page file changes, update its date here to that change's date.
- * /services, /now and /privacy do NOT exist on this branch yet — they are
- * deliberately absent from the sitemap until the frontend workstream lands
- * those pages (a sitemap must never list a URL that 404s).
+ * (Previous values, kept for the record: / and /work 2026-10-15,
+ * /about and /contact 2026-10-14 — all four files changed in 5a777a6.)
  */
 const STATIC_LAST_MODIFIED: Record<string, Date> = {
-  "/": new Date("2026-10-15T10:24:25+06:00"),
-  "/work": new Date("2026-10-15T10:44:45+06:00"),
-  "/about": new Date("2026-10-14T07:21:50+06:00"),
-  "/contact": new Date("2026-10-14T07:21:50+06:00"),
+  "/": new Date("2026-12-04T16:30:03+06:00"),
+  "/work": new Date("2026-12-04T16:30:03+06:00"),
+  "/about": new Date("2026-12-04T16:30:03+06:00"),
+  "/contact": new Date("2026-12-04T16:30:03+06:00"),
+  "/services": new Date("2026-12-04T16:30:03+06:00"),
+  "/now": new Date("2026-12-04T16:30:03+06:00"),
+  "/privacy": new Date("2026-12-04T16:30:03+06:00"),
 };
 
 /**
@@ -37,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const [projects, dates] = await Promise.all([getPublishedProjects(), getPublishedProjectDates()]);
   const projectSlugs = projects.length ? projects.map((project) => project.slug) : fileProjects.map((project) => project.slug);
-  const paths = ["/", "/work", "/about", "/contact", ...projectSlugs.map((slug) => `/work/${slug}`)];
+  const paths = ["/", "/work", "/about", "/contact", "/services", "/now", "/privacy", ...projectSlugs.map((slug) => `/work/${slug}`)];
   return paths.map((path) => {
     const slug = path.startsWith("/work/") ? path.slice("/work/".length) : null;
     const lastModified = slug
