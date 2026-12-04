@@ -5,6 +5,32 @@ import { getConfig } from "../config";
 import { query } from "../db";
 import { pageSchema, projectCmsSchema, projectSchema, seoSchema, settingsSchema } from "./repository";
 
+/**
+ * Build-time content pinning (Phase 03 CSP non-convergence fix,
+ * 2026-12-04). `scripts/build.mjs` sets FH_BUILD_CONTENT=files for every
+ * `next build`, so static generation NEVER touches the database: it
+ * always uses the checked-in files. Without this, `getPublishedProjects`
+ * (and the other getters below) consult a possibly-flaky database at
+ * build time and silently fall back to the files when a read fails —
+ * on the overloaded Hostinger host (load 36–51, 5s connect timeout)
+ * a read can succeed on one build and time out on the next, so two
+ * consecutive builds bake in different content, the prerendered HTML
+ * differs, the CSP hashes never converge, and the build fails after
+ * all 5 fixed-point attempts (Hostinger build 01a2414f). The public
+ * pages are static — their content is fixed at build time either way —
+ * and CONTENT_SOURCE=files is already the documented steady state, so
+ * pinning the build to the verified files changes nothing when the
+ * database and the files agree, and removes the flip when they do not.
+ * The flag is set ONLY for the build processes; at runtime (dynamic
+ * admin routes, API routes) the database is consulted exactly as
+ * before. Trade-off, stated plainly: a change published to the
+ * database alone will not appear on the public site until the
+ * checked-in files are updated too.
+ */
+function buildUsesFiles(): boolean {
+  return process.env.FH_BUILD_CONTENT === "files";
+}
+
 /** Resolve a `media:<uuid>` image reference to its public API URL. */
 function resolveMediaImage(project: CmsProject): CmsProject {
   const resolve = (value: string | undefined): string | undefined =>
@@ -18,6 +44,10 @@ function resolveMediaImage(project: CmsProject): CmsProject {
 }
 
 export async function getPublishedProjects(): Promise<CmsProject[]> {
+  // Build-time pinning: never touch the database during `next build`
+  // (see buildUsesFiles above). Returns exactly what the old fallback
+  // returned, so output is identical whenever the database is absent.
+  if (buildUsesFiles()) return fileProjects;
   // Dynamic Projects CMS: the database is the source of truth when it holds
   // published projects, regardless of CONTENT_SOURCE (which stays "files"
   // for pages/settings). Falls back to verified file content when the DB is
@@ -52,6 +82,8 @@ export async function getPublishedProject(slug: string): Promise<CmsProject | un
  * projects (existing homepage behavior) when none are flagged.
  */
 export async function getHomepageProjects(): Promise<CmsProject[]> {
+  // Build-time pinning (see buildUsesFiles above): file content only.
+  if (buildUsesFiles()) return getPublishedProjects();
   try {
     const rows = (
       await query<{ slug: string; published: unknown }>(
@@ -73,7 +105,7 @@ export async function getHomepageProjects(): Promise<CmsProject[]> {
 export const fileSettings = { site, contactDetails, problemStates, thinkingPrinciples, capabilities };
 export type PublicSettings = typeof fileSettings;
 type CmsPage = { key: string; route: string; title: string; sections: { key: string; type: string; position: number; content: Record<string, unknown> }[] };
-function databaseMode() { try { const config = getConfig(); return config.CONTENT_SOURCE === "database" && Boolean(config.DATABASE_URL); } catch { console.error("Published content source configuration is invalid; verified file content remains active."); return false; } }
+function databaseMode() { if (buildUsesFiles()) return false; try { const config = getConfig(); return config.CONTENT_SOURCE === "database" && Boolean(config.DATABASE_URL); } catch { console.error("Published content source configuration is invalid; verified file content remains active."); return false; } }
 function warnFallback(type: string) { console.error(`Published ${type} failed completeness or schema checks; verified file content remains active.`); }
 export async function getPublishedSettings(): Promise<PublicSettings> {
   if (!databaseMode()) return fileSettings;

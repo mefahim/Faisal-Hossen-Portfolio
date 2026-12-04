@@ -32,6 +32,28 @@
 // hash list that matches the shipped HTML. If it never converges, the
 // build still fails loudly (exit 1) rather than shipping a stale
 // header — fix the cause, do not ship with 'unsafe-inline' silently.
+//
+// NON-CONVERGENCE ROOT CAUSE (2026-12-04, Hostinger build 01a2414f):
+// the loop above failed all 5 attempts on the host — the hash sets
+// OSCILLATE (attempt 1: missing 14 / extra 13; attempt 4: missing 22
+// / extra 22; the same hashes appear as "missing" in one attempt and
+// "extra" in the next) and the inline-script count itself varies
+// (211–213). Local diagnosis, proven by diffing two consecutive plain
+// builds (byte-identical prerendered HTML locally): the only
+// build-time input that can vary between consecutive builds on that
+// host is the DATABASE. `getPublishedProjects()` always tries the
+// database first during static generation and silently falls back to
+// the checked-in files when a read fails — on the overloaded host
+// (load 36–51, 5s connect timeout, even fork() failing) a read can
+// succeed on one build and time out on the next, so the builds bake
+// in different content and the hashes can never converge. The fix is
+// FH_BUILD_CONTENT=files below: every `next build` in this script
+// pins static generation to the verified checked-in files, so the
+// database is never consulted at build time and the input is
+// deterministic (see buildUsesFiles in lib/server/content/public.ts
+// for the full reasoning and the stated trade-off). The loop is kept
+// as a guard: if the HTML ever diverges for another reason, the
+// build still fails loudly instead of shipping a stale CSP header.
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,15 +93,21 @@ function tryRun(command, args, env = {}) {
 }
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://faisalhossen.com";
+// Every `next build` below runs with FH_BUILD_CONTENT=files (see the
+// non-convergence note above): static generation uses the checked-in
+// files and never touches the database, so the build input is
+// deterministic. Runtime behavior is untouched — the flag is only set
+// for these build processes.
+const buildEnv = { NEXT_PUBLIC_SITE_URL: siteUrl, FH_BUILD_CONTENT: "files" };
 console.log("=== build 1 (hashes not yet generated) ===");
-await run(nextBin, ["build"], { NEXT_PUBLIC_SITE_URL: siteUrl });
+await run(nextBin, ["build"], buildEnv);
 
 let converged = false;
 for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   console.log(`=== generate CSP hashes from build ${attempt} (attempt ${attempt}/${MAX_ATTEMPTS}) ===`);
   await run(process.execPath, ["scripts/generate-csp-hashes.mjs", "--out", "lib/csp-hashes.ts"]);
   console.log(`=== rebuild (attempt ${attempt}/${MAX_ATTEMPTS}) ===`);
-  await run(nextBin, ["build"], { NEXT_PUBLIC_SITE_URL: siteUrl });
+  await run(nextBin, ["build"], buildEnv);
   console.log(`=== verify final build hashes match the module (attempt ${attempt}/${MAX_ATTEMPTS}) ===`);
   converged = await tryRun(process.execPath, ["scripts/generate-csp-hashes.mjs", "--check", "lib/csp-hashes.ts"]);
   if (converged) break;
