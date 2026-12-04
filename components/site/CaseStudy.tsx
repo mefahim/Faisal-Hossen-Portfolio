@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Briefcase, Building2, Calendar, Check, Clock, Cpu, Layers, MapPin, Shapes, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import type { CmsProject } from "@/content/projects";
 import { optimizedImageSrc } from "@/lib/images";
 import { hasContent, safeExternalUrl, sectionHasContent, validItems } from "@/lib/project-render";
@@ -13,10 +14,19 @@ type CaseStudyProps = {
   prevProject?: CmsProject;
 };
 
-function MetaItem({ label, value }: { label: string; value: string }) {
-  if (!hasContent(value)) return null;
+/* Case-study meta card: one fact per card — icon + label + value.
+   Words are never rewritten here; Role is only split on its existing
+   " · " separators into stacked lines, Technology/Services into chips. */
+function MetaCard({ index, label, icon: Icon, wide, children }: { index: string; label: string; icon: LucideIcon; wide?: boolean; children: ReactNode }) {
   return (
-    <div><span className="meta-label">{label}</span><span>{value}</span></div>
+    <div className={`meta-card${wide ? " meta-card--wide" : ""}`}>
+      <div className="meta-card-head">
+        <span className="meta-card-icon" aria-hidden="true"><Icon size={16} /></span>
+        <span className="meta-label">{label}</span>
+        <span className="meta-card-index" aria-hidden="true">{index}</span>
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -61,17 +71,57 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
           <p className="case-study-intro">{project.summary}</p>
         </div>
         <div className="case-study-meta" aria-label={`${project.title} project details`}>
-          <MetaItem label="Type" value={project.type} />
-          <MetaItem label="Role" value={project.role} />
-          {technologies.length > 0 && (
-            <div><span className="meta-label">Technology</span><span>{technologies.join(" · ")}</span></div>
+          {hasContent(project.type) && (
+            <MetaCard index="01" label="Type" icon={Shapes}>
+              <p className="meta-card-value">{project.type}</p>
+            </MetaCard>
           )}
-          <MetaItem label="Client" value={project.clientName ?? ""} />
-          <MetaItem label="Year" value={project.year ?? ""} />
-          <MetaItem label="Duration" value={project.duration ?? ""} />
-          <MetaItem label="Location" value={project.location ?? ""} />
+          {hasContent(project.role) && (
+            <MetaCard index="02" label="Role" icon={Briefcase}>
+              <ul className="meta-role-list">
+                {project.role.split(" · ").map((part) => (
+                  <li key={part}>{part}</li>
+                ))}
+              </ul>
+            </MetaCard>
+          )}
+          {technologies.length > 0 && (
+            <MetaCard index="03" label="Technology" icon={Cpu} wide>
+              <ul className="meta-chip-list">
+                {technologies.map((tech) => (
+                  <li className="meta-chip" key={tech}>{tech}</li>
+                ))}
+              </ul>
+            </MetaCard>
+          )}
+          {hasContent(project.clientName ?? "") && (
+            <MetaCard index="04" label="Client" icon={Building2}>
+              <p className="meta-card-value">{project.clientName}</p>
+            </MetaCard>
+          )}
+          {hasContent(project.year ?? "") && (
+            <MetaCard index="05" label="Year" icon={Calendar}>
+              <p className="meta-card-value">{project.year}</p>
+            </MetaCard>
+          )}
+          {hasContent(project.duration ?? "") && (
+            <MetaCard index="06" label="Duration" icon={Clock}>
+              <p className="meta-card-value">{project.duration}</p>
+            </MetaCard>
+          )}
+          {hasContent(project.location ?? "") && (
+            <MetaCard index="07" label="Location" icon={MapPin}>
+              <p className="meta-card-value">{project.location}</p>
+            </MetaCard>
+          )}
           {validItems(project.services).length > 0 && (
-            <div><span className="meta-label">Services</span><span>{validItems(project.services).join(" · ")}</span></div>
+            <MetaCard index="08" label="Services" icon={Layers} wide>
+              <ul className="meta-chip-list">
+                {validItems(project.services).map((service) => (
+                  <li className="meta-chip" key={service}>{service}</li>
+                ))}
+              </ul>
+            </MetaCard>
           )}
         </div>
         {hasContent(heroImage) && (

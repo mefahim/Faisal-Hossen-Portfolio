@@ -357,10 +357,23 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
 .case-study-heading { align-items: end; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.42fr); }
 .case-study-heading h1 { font-size: clamp(4rem, 9vw, 9.5rem); margin: 1rem 0 0; max-width: 950px; }
 .case-study-intro { color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.55; max-width: 390px; }
-.case-study-meta { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); display: grid; gap: 1.2rem; grid-template-columns: repeat(3, 1fr); margin-top: clamp(3rem, 6vw, 5rem); padding: 1rem 0; }
-.case-study-meta > div { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
-.meta-label { color: var(--muted); font-size: 0.65rem; letter-spacing: 0.13em; text-transform: uppercase; }
-.case-study-meta > div > span:last-child { font-size: 0.78rem; line-height: 1.45; }
+/* Case-study meta — premium spec cards (redesign 2026-12-04).
+   One fact per card: icon mark + label + value. Type/Role share a row;
+   Technology (chips) spans the full width. No inline styles anywhere,
+   so the hash CSP is unaffected. */
+.case-study-meta { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; margin-top: clamp(3rem, 6vw, 5rem); }
+.meta-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; gap: 0.95rem; min-width: 0; padding: 1.35rem 1.5rem 1.5rem; }
+.meta-card--wide { grid-column: 1 / -1; }
+.meta-card-head { align-items: center; display: flex; gap: 0.7rem; }
+.meta-card-icon { align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; color: var(--muted-strong); display: inline-flex; flex: 0 0 auto; height: 34px; justify-content: center; width: 34px; }
+.meta-label { color: var(--muted-strong); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.meta-card-index { color: var(--muted); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; margin-left: auto; }
+.meta-card-value { color: var(--ink); font-size: 0.98rem; font-weight: 500; line-height: 1.55; margin: 0; }
+.meta-role-list { display: flex; flex-direction: column; gap: 0.55rem; list-style: none; margin: 0; padding: 0; }
+.meta-role-list li { align-items: baseline; color: var(--ink); display: flex; font-size: 0.92rem; font-weight: 500; gap: 0.6rem; line-height: 1.5; }
+.meta-role-list li::before { background: var(--accent); border-radius: 2px; content: ""; flex: 0 0 auto; height: 7px; transform: translateY(-1px); width: 7px; }
+.meta-chip-list { display: flex; flex-wrap: wrap; gap: 0.55rem; list-style: none; margin: 0; padding: 0; }
+.meta-chip { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 0.8rem; font-weight: 500; line-height: 1.4; padding: 0.55rem 0.95rem; }
 .case-study-visual { aspect-ratio: 1586 / 992; background: var(--surface-2); border: 1px solid var(--line); margin-top: 1.5rem; overflow: hidden; position: relative; }
 .case-study-visual img { object-fit: cover; }
 .external-project-link, .verified-note { align-items: center; color: var(--muted); display: inline-flex; font-size: 0.76rem; gap: 0.5rem; margin-top: 1.1rem; }
@@ -436,6 +449,7 @@ h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.05; }
   .project-card-featured .project-card-body { padding-top: 1.25rem; }
   .case-study-heading h1 { font-size: clamp(3.6rem, 14vw, 7rem); }
   .case-study-meta { grid-template-columns: 1fr; }
+  .meta-card--wide { grid-column: auto; }
   .case-study-rail { margin-bottom: 2rem; }
   .case-study-solution { display: block; }
   .solution-list { margin-top: 2rem; }
