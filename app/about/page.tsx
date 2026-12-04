@@ -75,7 +75,7 @@ export default async function AboutPage() {
 
         <section className="section-shell about-links-section" aria-labelledby="about-links-title">
           <div><p className="eyebrow">Keep exploring</p><h2 id="about-links-title">See the work, or bring a problem.</h2></div>
-          <div className="about-links-actions"><Button href="/work">Explore selected work</Button><Button href="/contact" variant="secondary">Go to contact</Button></div>
+          <div className="about-links-actions"><Button href="/work">Explore selected work</Button><Button href="/contact" variant="secondary">Go to contact</Button><Button href="/now" variant="text">See what I&apos;m working on now</Button></div>
         </section>
       </main>
       <Footer />

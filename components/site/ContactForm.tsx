@@ -47,6 +47,14 @@ export function ContactForm() {
     }
   }
 
+  // Validate one field when the visitor leaves it (Phase 02 mockup):
+  // a required field left empty shows its error immediately, not only
+  // after the whole form is submitted.
+  function handleBlur(field: keyof ContactFields) {
+    const nextErrors = validate(fields);
+    setErrors((current) => ({ ...current, [field]: nextErrors[field] }));
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = validate(fields);
@@ -87,12 +95,12 @@ export function ContactForm() {
       <div className="contact-form-fields">
         <div className="form-field">
           <label htmlFor="contact-name">Name <span aria-hidden="true">*</span></label>
-          <input id="contact-name" name="name" autoComplete="name" required aria-required="true" value={fields.name} onChange={(event) => updateField("name", event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} />
+          <input id="contact-name" name="name" autoComplete="name" required aria-required="true" value={fields.name} onChange={(event) => updateField("name", event.target.value)} onBlur={() => handleBlur("name")} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} />
           {errors.name ? <span className="form-error" id="contact-name-error">{errors.name}</span> : null}
         </div>
         <div className="form-field">
           <label htmlFor="contact-email">Email <span aria-hidden="true">*</span></label>
-          <input id="contact-email" name="email" type="email" autoComplete="email" required aria-required="true" value={fields.email} onChange={(event) => updateField("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} />
+          <input id="contact-email" name="email" type="email" autoComplete="email" required aria-required="true" value={fields.email} onChange={(event) => updateField("email", event.target.value)} onBlur={() => handleBlur("email")} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} />
           {errors.email ? <span className="form-error" id="contact-email-error">{errors.email}</span> : null}
         </div>
         <div className="form-field">
@@ -101,12 +109,12 @@ export function ContactForm() {
         </div>
         <div className="form-field">
           <label htmlFor="contact-subject">Subject <span aria-hidden="true">*</span></label>
-          <input id="contact-subject" name="subject" required aria-required="true" value={fields.subject} onChange={(event) => updateField("subject", event.target.value)} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "contact-subject-error" : undefined} />
+          <input id="contact-subject" name="subject" required aria-required="true" value={fields.subject} onChange={(event) => updateField("subject", event.target.value)} onBlur={() => handleBlur("subject")} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "contact-subject-error" : undefined} />
           {errors.subject ? <span className="form-error" id="contact-subject-error">{errors.subject}</span> : null}
         </div>
         <div className="form-field form-field-full">
           <label htmlFor="contact-message">Message <span aria-hidden="true">*</span></label>
-          <textarea id="contact-message" name="message" rows={7} required aria-required="true" value={fields.message} onChange={(event) => updateField("message", event.target.value)} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} />
+          <textarea id="contact-message" name="message" rows={7} required aria-required="true" value={fields.message} onChange={(event) => updateField("message", event.target.value)} onBlur={() => handleBlur("message")} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} />
           {errors.message ? <span className="form-error" id="contact-message-error">{errors.message}</span> : null}
         </div>
       </div>

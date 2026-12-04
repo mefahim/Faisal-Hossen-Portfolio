@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { ProjectGrid } from "@/components/site/ProjectGrid";
 import { Reveal } from "@/components/site/Reveal";
+import { WorkFilter } from "@/components/site/WorkFilter";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublishedPage, getPublishedProjects, getSection } from "@/lib/server/content/public";
 import { applyPublishedSeo } from "@/lib/server/content/metadata";
@@ -28,14 +27,13 @@ export default async function WorkPage({ searchParams }: { searchParams: Promise
   }
   const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const activeCategory = category && categoryCounts.has(category) ? category : null;
-  const visible = activeCategory ? projects.filter((p) => p.category === activeCategory) : projects;
   const hero = getSection(page, "hero");
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "Selected Work — Faisal Hossen",
     description: "A selection of verified project notes covering web experiences, reusable systems, and interactive product work.",
-    hasPart: visible.map((project) => ({ "@type": "CreativeWork", name: project.title, description: project.summary, url: `/work/${project.slug}` })),
+    hasPart: projects.map((project) => ({ "@type": "CreativeWork", name: project.title, description: project.summary, url: `/work/${project.slug}` })),
   };
   return (
     <>
@@ -61,42 +59,7 @@ export default async function WorkPage({ searchParams }: { searchParams: Promise
                 <p>From a clearer flooring website to an editable therapist experience and an AI product flow, each project starts with understanding what people need to do next.</p>
               </div>
             </Reveal>
-            {categories.length > 1 && (
-              <div className="work-filter-block">
-                <nav aria-label="Filter projects by category" className="work-category-filter">
-                  <Link
-                    href="/work"
-                    aria-current={!activeCategory ? "page" : undefined}
-                    className={!activeCategory ? "is-active" : undefined}
-                  >
-                    All <span className="filter-count" aria-hidden="true">{projects.length}</span>
-                  </Link>
-                  {categories.map(([c, count]) => (
-                    <Link
-                      key={c}
-                      href={`/work?category=${encodeURIComponent(c)}`}
-                      aria-current={activeCategory === c ? "page" : undefined}
-                      className={activeCategory === c ? "is-active" : undefined}
-                    >
-                      {c} <span className="filter-count" aria-hidden="true">{count}</span>
-                    </Link>
-                  ))}
-                </nav>
-                <p className="work-filter-status" role="status" aria-live="polite">
-                  {activeCategory
-                    ? `Showing ${visible.length} of ${projects.length} projects in “${activeCategory}”`
-                    : `Showing all ${projects.length} projects`}
-                </p>
-              </div>
-            )}
-            {visible.length > 0 ? (
-              <Reveal delay={0.08}><ProjectGrid projects={visible} /></Reveal>
-            ) : (
-              <div role="status" className="work-no-results">
-                <p>No projects found in this category yet.</p>
-                <Link href="/work" className="room-button room-button-secondary">Show all projects</Link>
-              </div>
-            )}
+            <WorkFilter projects={projects} categories={categories} initialCategory={activeCategory} />
           </div>
         </section>
         <section className="section-shell work-index-footer-note">

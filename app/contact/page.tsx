@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Facebook, Github, Instagram, Linkedin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Footer } from "@/components/site/Footer";
@@ -48,6 +49,7 @@ export default async function ContactPage() {
               <p className="eyebrow">Start a conversation</p>
               <h2 id="contact-form-title">Bring the situation.<br /><em>We&apos;ll find the shape.</em></h2>
               <p>Share a little context and I&apos;ll have a better starting point for the conversation. No complicated pitch required.</p>
+              <p>I reply to every message myself — no fixed response-time promise yet, and no automated reply standing in for me.</p>
             </div>
             <ContactForm />
           </div>
@@ -84,7 +86,7 @@ export default async function ContactPage() {
           </aside>
         </section>
 
-        <section className="section-shell contact-note-band"><ArrowRight aria-hidden="true" size={18} /><p>The form validates in the browser and on the server. Email delivery uses environment-based provider settings; no secret or invented email address is stored in the frontend.</p></section>
+        <section className="section-shell contact-note-band"><ArrowRight aria-hidden="true" size={18} /><p>The form validates in the browser and on the server. Email delivery uses environment-based provider settings; no secret or invented email address is stored in the frontend. Your details are not shared — see the <Link href="/privacy">Privacy page</Link> for what is collected and why.</p></section>
       </main>
       <Footer />
     </>

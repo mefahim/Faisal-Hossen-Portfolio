@@ -1,10 +1,11 @@
-import { ArrowDownRight, ArrowRight, Check, Globe2, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Globe2, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/site/Button";
 import { CapabilityList } from "@/components/site/CapabilityList";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { ProblemPlayground } from "@/components/site/ProblemPlayground";
-import { ProjectGrid } from "@/components/site/ProjectGrid";
+import { ProjectCarousel } from "@/components/site/ProjectCarousel";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Workbench } from "@/components/site/Workbench";
@@ -22,6 +23,9 @@ export default async function HomePage() {
   const { site, contactDetails, thinkingPrinciples } = settings;
   const hero = getSection(page, "hero");
   const selectedWork = getSection(page, "selected-work");
+  // Phase 01 gap: the homepage linked only to /work, never directly to the
+  // AI Flooring Visualizer case study. It gets a direct link below.
+  const visualizer = projects.find((project) => project.slug === "ai-flooring-visualizer");
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -36,13 +40,13 @@ export default async function HomePage() {
         <section className="hero section-shell">
           <div className="hero-copy">
             <Reveal>
-              <p className="eyebrow hero-eyebrow"><span className="status-dot" aria-hidden="true" /> {typeof hero.eyebrow === "string" ? hero.eyebrow : `${site.label} · ${site.context}`}</p>
+              <p className="eyebrow hero-eyebrow"><span className="status-dot" aria-hidden="true" /> {typeof hero.eyebrow === "string" ? hero.eyebrow : "Available for new projects"}</p>
             </Reveal>
             <Reveal delay={0.05}>
-              <h1>{typeof hero.heading === "string" ? hero.heading : site.positioning}</h1>
+              <h1>{typeof hero.heading === "string" ? hero.heading : "Digital Problem Solver"}</h1>
             </Reveal>
             <Reveal delay={0.1}>
-              <p className="hero-supporting">{typeof hero.supporting === "string" ? hero.supporting : site.supporting}</p>
+              <p className="hero-supporting">{typeof hero.supporting === "string" ? hero.supporting : "I build white-label WordPress and web development for agencies, and conversion-focused websites for small businesses — so their clients get real outcomes, not just pages."}</p>
             </Reveal>
             <Reveal delay={0.15}>
               <div className="hero-actions">
@@ -169,8 +173,49 @@ export default async function HomePage() {
                 body={typeof selectedWork.body === "string" ? selectedWork.body : "A flooring website, a therapist experience, and an AI product flow. Start with the case study that feels closest to the problem in front of you."}
               />
             </Reveal>
-            <Reveal delay={0.08}><ProjectGrid projects={projects.filter(hasMinimumCardContent)} className="home-project-grid" /></Reveal>
+            <Reveal delay={0.08}><ProjectCarousel projects={projects.filter(hasMinimumCardContent)} className="home-project-grid" /></Reveal>
+            {visualizer ? (
+              <div className="featured-visualizer">
+                <div>
+                  <p className="eyebrow">Featured case study</p>
+                  <h3>{visualizer.title}</h3>
+                  <p>{visualizer.summary}</p>
+                </div>
+                <Button href={`/work/${visualizer.slug}`}>Read the case study <ArrowUpRight aria-hidden="true" size={16} /></Button>
+              </div>
+            ) : null}
             <div className="section-action"><Button href="/work" variant="secondary">See all project notes</Button></div>
+          </div>
+        </section>
+
+        <section className="section-shell services-preview-section" id="services-preview" aria-labelledby="services-preview-title">
+          <div className="section-rail">
+            <span className="eyebrow">06 / services</span>
+            <span className="rail-rule" aria-hidden="true" />
+            <span className="rail-caption">Two ways to work together.</span>
+          </div>
+          <div className="section-main">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Services"
+                title="Agencies and small businesses, two different shapes."
+                body="Agencies get white-label and overflow support. Small businesses get a complete website, start to finish. Either way, you get one person who owns the work."
+              />
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="services-preview-rows">
+                <Link className="services-preview-row" href="/services">
+                  <div><h3>Agency white-label</h3><p>Overflow WordPress and web development, delivered under your brand.</p></div>
+                  <span className="services-preview-price">Custom quote</span>
+                  <ArrowUpRight aria-hidden="true" size={19} />
+                </Link>
+                <Link className="services-preview-row" href="/services">
+                  <div><h3>Small-business packages</h3><p>A scoped website, SEO and AI — priced per scope, no surprise invoices.</p></div>
+                  <span className="services-preview-price">Starting from</span>
+                  <ArrowUpRight aria-hidden="true" size={19} />
+                </Link>
+              </div>
+            </Reveal>
           </div>
         </section>
 
@@ -189,7 +234,7 @@ export default async function HomePage() {
         <section className="cta-band" id="contact" aria-labelledby="contact-title">
           <div className="section-shell cta-inner">
             <Reveal>
-              <p className="eyebrow">06 / start a conversation</p>
+              <p className="eyebrow">07 / start a conversation</p>
               <h2 id="contact-title">Have a problem<br /><em>worth solving?</em></h2>
               <p className="cta-supporting">No pressure. No complicated pitch. Just a conversation about the problem.</p>
               <div className="cta-actions">

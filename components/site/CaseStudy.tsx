@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import type { CmsProject } from "@/content/projects";
+import { optimizedImageSrc } from "@/lib/images";
 import { hasContent, safeExternalUrl, sectionHasContent, validItems } from "@/lib/project-render";
+import { CaseStudyNav, type CaseStudyNavItem } from "./CaseStudyNav";
+import { ReadingProgress } from "./ReadingProgress";
 
 type CaseStudyProps = {
   project: CmsProject;
@@ -37,9 +40,17 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
   const showGallery = gallery.length > 0;
   const heroImage = hasContent(project.heroImage) ? project.heroImage! : project.image;
   const heroAlt = hasContent(project.heroImageAlt) ? project.heroImageAlt! : project.imageAlt;
+  const hasOutcome = showResults || hasContent(project.experienceChange);
+  const navItems: CaseStudyNavItem[] = [
+    { id: "case-challenge", label: "Challenge" },
+    { id: "case-solution", label: "Implemented" },
+    { id: "case-approach", label: "Approach" },
+    ...(hasOutcome ? [{ id: showResults ? "case-results" : "case-change", label: "Outcome" }] : []),
+  ];
 
   return (
-    <main className="case-study-page">
+    <main id="main-content" className="case-study-page">
+      <ReadingProgress />
       <section className="section-shell case-study-hero">
         <Link className="back-link" href="/work"><ArrowLeft aria-hidden="true" size={16} /> Back to selected work</Link>
         <div className="case-study-heading">
@@ -65,7 +76,7 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
         </div>
         {hasContent(heroImage) && (
           <div className="case-study-visual">
-            <Image src={heroImage} alt={heroAlt || project.title} fill priority sizes="(max-width: 800px) 100vw, 1240px" />
+            <Image src={optimizedImageSrc(heroImage) ?? heroImage} alt={heroAlt || project.title} fill priority quality={82} sizes="(max-width: 800px) 100vw, 1240px" />
           </div>
         )}
         {liveUrl ? (
@@ -81,6 +92,8 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
           </a>
         )}
       </section>
+
+      <CaseStudyNav items={navItems} />
 
       <section className="section-shell case-study-body" aria-label="Case study details">
         <div className="case-study-rail">
@@ -106,7 +119,7 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
             </section>
           )}
 
-          <section className="case-study-section" aria-labelledby="challenge-title">
+          <section className="case-study-section" id="case-challenge" aria-labelledby="challenge-title">
             <p className="eyebrow">01 / {project.challengeLabel}</p>
             <h2 id="challenge-title">The question was how to make the next step clearer.</h2>
             <p>{project.challenge}</p>
@@ -122,7 +135,7 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
             )}
           </section>
 
-          <section className="case-study-section case-study-solution" aria-labelledby="solution-title">
+          <section className="case-study-section case-study-solution" id="case-solution" aria-labelledby="solution-title">
             <div>
               <p className="eyebrow">02 / {project.solutionLabel}</p>
               <h2 id="solution-title">The work made the experience easier to understand and use.</h2>
@@ -144,11 +157,26 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
             )}
           </section>
 
-          <section className="case-study-section case-study-approach" aria-labelledby="approach-title">
+          <section className="case-study-section case-study-approach" id="case-approach" aria-labelledby="approach-title">
             <p className="eyebrow">03 / {project.approachLabel}</p>
             <h2 id="approach-title">A system that holds the important details.</h2>
             <p>{project.approach}</p>
           </section>
+
+          {!showResults && !hasContent(project.experienceChange) && (
+            <section className="case-study-section" aria-labelledby="outcome-tbd-title">
+              <p className="eyebrow">04 / Outcome</p>
+              <h2 id="outcome-tbd-title">The outcome, once it is confirmed.</h2>
+              <div className="outcome-tbd">
+                <span className="tbd-tag">Metric — TBD</span>
+                <p><strong>No numbers are published yet.</strong> A measurable result will appear here once it is confirmed with the client — nothing is invented or estimated.</p>
+              </div>
+              <div className="outcome-tbd">
+                <span className="tbd-tag">Client quote — TBD</span>
+                <p><strong>No quote is published yet.</strong> The client&apos;s own words will appear here only with their permission.</p>
+              </div>
+            </section>
+          )}
 
           {showProcess && (
             <section className="case-study-section" aria-labelledby="process-title">
@@ -170,7 +198,7 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
           )}
 
           {showResults && (
-            <section className="case-study-section" aria-labelledby="results-title">
+            <section className="case-study-section" id="case-results" aria-labelledby="results-title">
               <p className="eyebrow">Results</p>
               {hasContent(project.resultsHeading) && <h2 id="results-title">{project.resultsHeading}</h2>}
               {hasContent(project.resultsSummary) && <p>{project.resultsSummary}</p>}
@@ -193,6 +221,12 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
                   )}
                 </blockquote>
               ))}
+              {metrics.length === 0 && testimonials.length === 0 && (
+                <div className="outcome-tbd">
+                  <span className="tbd-tag">Metric &amp; client quote — TBD</span>
+                  <p><strong>No numbers or quotes are published yet.</strong> A measurable result and the client&apos;s own words will appear here once confirmed with the client — nothing is invented or estimated.</p>
+                </div>
+              )}
             </section>
           )}
 
@@ -212,7 +246,7 @@ export function CaseStudy({ project, nextProject, prevProject }: CaseStudyProps)
           )}
 
           {hasContent(project.experienceChange) && (
-            <section className="case-study-change" aria-labelledby="change-title">
+            <section className="case-study-change" id="case-change" aria-labelledby="change-title">
               <p className="eyebrow">04 / What changed in the experience</p>
               <h2 id="change-title">Less ambiguity. A more deliberate path through the work.</h2>
               <p>{project.experienceChange}</p>
