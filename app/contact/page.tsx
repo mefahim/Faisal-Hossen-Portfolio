@@ -83,7 +83,7 @@ export default async function ContactPage() {
             <span className="rail-rule" aria-hidden="true" />
             <span className="rail-caption">Prefer a direct line?</span>
           </div>
-          <aside className="contact-details-card">
+          <div className="contact-details-card">
             <div className="contact-portrait-wrap">
               <Image src="/assets/about/portrait-smile.png" alt="Faisal Hossen standing by the sea" fill sizes="(max-width: 800px) 100vw, 38vw" className="contact-portrait" />
             </div>
@@ -105,7 +105,7 @@ export default async function ContactPage() {
                 ))}
               </div>
             </div>
-          </aside>
+          </div>
         </section>
 
         <section className="section-shell contact-note-band"><ArrowRight aria-hidden="true" size={18} /><p>The form validates in the browser and on the server. Email delivery uses environment-based provider settings; no secret or invented email address is stored in the frontend. Your details are not shared — see the <Link href="/privacy">Privacy page</Link> for what is collected and why.</p></section>
