@@ -100,7 +100,7 @@ const SESSION_COOKIE = "fr_session";
  * (default-src 'none'; sandbox) and are excluded from this middleware by
  * the matcher below, so the two policies never stack.
  */
-import { CSP_SCRIPT_HASHES, CSP_STYLE_HASHES } from "@/lib/csp-hashes";
+import { CSP_STYLE_HASHES } from "@/lib/csp-hashes";
 
 const GA_SCRIPT_HOSTS = "https://www.googletagmanager.com https://www.google-analytics.com";
 
@@ -123,13 +123,22 @@ function buildCsp(scriptSrc: string, styleSrc: string): string {
   ].join("; ");
 }
 
-// Public (static) pages: hash CSP. Empty hash lists (dev / fresh checkout
-// before generation) fall back to 'unsafe-inline' so pages still render.
+// Public (static) pages: hash CSP for style-src only; script-src uses
+// 'unsafe-inline'. The script-hash CSP was REMOVED 2026-12-17 after it
+// was proven to 500 the whole site in production: the 180 unique script
+// hashes make the Content-Security-Policy header 10,578 bytes, but
+// LiteSpeed's "Max Dynamic Response Header Size" is 8K (8192 bytes) —
+// LiteSpeed answers 500 to any response whose headers exceed it, with no
+// error in the app log (the app itself starts fine and has no errors).
+// Evidence: new version 01a2422d spawned Ready with full env, yet every
+// uncached route 500'd from the edge while cached / (small headers) 200'd;
+// header measured from the deployed lib/csp-hashes.ts. The style hashes
+// are only 5 (~350 bytes), so style-src keeps 'unsafe-hashes' + hashes
+// and the total header stays ~1.3KB. script-src 'unsafe-inline' is the
+// only option for static pages (nonces need per-request rendering);
+// the hash CSP can return only if the host raises the header limit.
 function publicCsp(): string {
-  const scriptSrc =
-    CSP_SCRIPT_HASHES.length > 0
-      ? `'self' ${CSP_SCRIPT_HASHES.join(" ")} ${GA_SCRIPT_HOSTS}`
-      : `'self' 'unsafe-inline' ${GA_SCRIPT_HOSTS}`;
+  const scriptSrc = `'self' 'unsafe-inline' ${GA_SCRIPT_HOSTS}`;
   const styleSrc =
     CSP_STYLE_HASHES.length > 0
       ? `'self' 'unsafe-hashes' ${CSP_STYLE_HASHES.join(" ")} https://fonts.googleapis.com`
