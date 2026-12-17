@@ -90,7 +90,7 @@ export default async function ContactPage() {
             <div className="contact-details-copy">
               <p className="eyebrow">Prefer another way?</p>
               <h2 id="contact-details-title">A useful conversation can start simply.</h2>
-              <a className="contact-phone" href={contactDetails.phoneHref} aria-label={`Call Faisal Hossen at ${contactDetails.phone}`}>
+              <a className="contact-phone" href={contactDetails.phoneHref}>
                 <Phone aria-hidden="true" size={18} />
                 <span><small>Phone</small><strong>{contactDetails.phone}</strong></span>
                 <ArrowUpRight aria-hidden="true" size={17} />
