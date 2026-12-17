@@ -76,7 +76,9 @@ const nextConfig: NextConfig = {
       // sees "www" and the redirect must ALSO be set in hPanel (Domains ->
       // Redirects, or the Nginx vhost) — verify live with
       // `curl -I https://www.faisalhossen.com/` after deploy; do not
-      // claim the www redirect is live until that returns a 301 to apex.
+      // claim the www redirect is live until that returns a 308 to apex.
+      // NOTE: `permanent: true` emits a 308 (not 301) in Next.js —
+      // verified live in Phase 05 (www -> apex is 308).
       {
         source: "/:path*",
         has: [{ type: "host", value: "www\\.faisalhossen\\.com" }],
